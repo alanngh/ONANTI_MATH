@@ -1,4 +1,4 @@
-# Math Lab Licence
+# Yachay Calculus Licence
 
 Copyright (c) 2026 Nilton Garcia Hilares
 
@@ -11,7 +11,7 @@ purposes, provided that:
 
 2. Any public copy, modified version, or deployed website visibly credits:
 
-   Math Lab by Nilton Garcia Hilares
+   Yachay Calculus by Nilton Garcia Hilares
    https://github.com/alanngh/MATH_lab/tree/main
 
 3. A modified version does not claim to be the original work, and does not

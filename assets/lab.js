@@ -67,14 +67,14 @@
      _collection.json, its title/description replace the folder name.
      Purely path-derived: moving the file renames the header.          */
   function collection() {
-    var result = { name: "Math Lab", description: "Collection", folder: "" };
+    var result = { name: "Yachay Calculus", description: "Collection", folder: "" };
     var path = global.location.pathname.replace(/\/[^/]*$/, "");
     var parts = path.split("/").filter(Boolean);
     var folder = parts.length ? decodeURIComponent(parts[parts.length - 1]) : "";
     result.folder = folder;
 
     if (!folder || /^[a-z]:$/i.test(folder) || folder === "MATH_lab") {
-      result.name = "Math Lab";
+      result.name = "Yachay Calculus";
       result.description = "Standalone simulator";
       return result;
     }
@@ -91,7 +91,7 @@
     if (nameEl) nameEl.textContent = info.name;
     if (subEl) subEl.textContent = info.description;
 
-    if (!info.folder || info.name === "Math Lab" || !global.fetch) return info;
+    if (!info.folder || info.name === "Yachay Calculus" || !global.fetch) return info;
 
     fetch("_collection.json", { cache: "no-store" })
       .then(function (response) { return response.ok ? response.json() : null; })

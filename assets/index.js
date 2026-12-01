@@ -1,4 +1,4 @@
-/* Math Lab index. Vanilla, no build step.
+/* Yachay Calculus index. Vanilla, no build step.
    The catalog in index.html is the source of truth: every .collection block
    becomes a class orb, every .sim-card becomes a row in that class's panel. */
 (function () {
@@ -37,19 +37,29 @@
   var year = $("year");
   if (year) year.textContent = String(new Date().getFullYear());
 
-  /* ---------------- the wordmark: the page's one automatic sequence ---------------- */
+  /* ---------------- the wordmark: the page's one automatic sequence ----------------
+     The name is set as a deliberate two-line lockup: Yachay / Calculus. Line
+     breaks are structure, never tracked spaces, so each word sits on its own
+     line at every width instead of wrapping mid-word. */
   (function () {
     var host = $("hero-title");
     if (!host) return;
-    var text = "Math Lab";
+    var lines = [];
+    var existing = host.querySelectorAll(".wordmark-line");
+    for (var l = 0; l < existing.length; l++) {
+      lines.push(existing[l].textContent.trim());
+    }
+    if (!lines.length) lines = ["Yachay", "Calculus"];
+
     var markup = "";
-    for (var i = 0; i < text.length; i++) {
-      var ch = text.charAt(i);
-      if (ch === " ") {
-        markup += '<span class="ch space" style="--i:' + i + '" aria-hidden="true"></span>';
-      } else {
-        markup += '<span class="ch" style="--i:' + i + '" aria-hidden="true">' + ch + "</span>";
+    var i = 0;
+    for (var line = 0; line < lines.length; line++) {
+      markup += '<span class="wordmark-line">';
+      for (var j = 0; j < lines[line].length; j++) {
+        markup += '<span class="ch" style="--i:' + i + '" aria-hidden="true">' + lines[line].charAt(j) + "</span>";
+        i++;
       }
+      markup += "</span>";
     }
     host.innerHTML = markup;
   })();
@@ -263,7 +273,7 @@
 
     if (!folder) {
       core.style.setProperty("--hue", "var(--color-accent)");
-      coreInner.innerHTML = '<div class="core-kicker">Math Lab</div><h3>Choose a class</h3>' +
+      coreInner.innerHTML = '<div class="core-kicker">Yachay Calculus</div><h3>Choose a class</h3>' +
         '<p>Every folder in the lab is a class. Pick its orb to open the simulators inside.</p>' +
         '<div class="core-list">' + simTotal + " simulators · " + N + " classes</div>";
     } else {

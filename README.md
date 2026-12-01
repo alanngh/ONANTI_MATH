@@ -1,4 +1,4 @@
-# Math Lab
+# Yachay Calculus
 
 Interactive mathematics simulations, one self-contained page per idea, built
 for teaching calculus at the board and for students to explore on their own.
@@ -43,6 +43,6 @@ python3 update_index_links.py --check   # exit 1 if the catalog is stale
 ## Licence
 
 See [Licence.md](Licence.md). Personal, educational and commercial use are
-all permitted; keep the attribution notice and credit Math Lab by Nilton
+all permitted; keep the attribution notice and credit Yachay Calculus by Nilton
 Garcia Hilares in any public copy or deployed site. Fonts are served by
 Google Fonts under the SIL Open Font License.

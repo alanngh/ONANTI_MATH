@@ -23,24 +23,58 @@
 
 <style>
 /* Page-specific styles only. Everything shared lives in assets/lab.css. */
-.plot { height: 420px; }
-@media (max-width: 720px) { .plot { height: 330px; } }
+.plot { height: clamp(440px, 64vh, 680px); }
+@media (max-width: 720px) { .plot { height: clamp(340px, 56vh, 460px); } }
+.plot canvas { touch-action: none; }
 
-.ramp-key {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  font-family: var(--font-mono); font-size: 9.5px; color: var(--muted);
-}
-.ramp-key .bar {
-  width: 108px; height: 7px; border-radius: 999px;
-  background: linear-gradient(90deg, var(--ramp-0), var(--ramp-1), var(--ramp-2), var(--ramp-3));
-}
-.readout-grid {
-  display: grid; grid-template-columns: auto auto; gap: 2px 12px;
+/* Probe readout floats over the plot, plotter-style, so the rail stays
+   for controls and the canvas gets the full width. */
+.readout {
+  position: absolute; top: 10px; left: 10px;
+  display: grid; grid-template-columns: auto auto; gap: 1px 12px;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px;
   font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums;
+  pointer-events: none; max-width: calc(100% - 70px);
+  box-shadow: var(--shadow);
 }
-.readout-grid dt { color: var(--rail-muted); }
-.readout-grid dd { margin: 0; text-align: right; color: var(--rail-ink); }
-.panel-note kbd {
+.readout dt { color: var(--muted); }
+.readout dd { margin: 0; text-align: right; color: var(--ink-soft); }
+.readout .empty { grid-column: 1 / -1; color: var(--muted); }
+
+.zoom {
+  position: absolute; top: 10px; right: 10px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.zoom button {
+  width: 34px; height: 34px; padding: 0;
+  font-family: var(--font-mono); font-size: 18px; line-height: 1;
+  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+}
+.zoom button:hover { border-color: var(--accent); color: var(--accent); }
+
+.ramp-legend {
+  position: absolute; right: 10px; bottom: 10px; width: 168px;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px;
+  font-family: var(--font-mono); font-size: 10px;
+  pointer-events: none; box-shadow: var(--shadow);
+}
+.ramp-legend .ttl { color: var(--muted); margin-bottom: 6px; }
+.ramp-legend .bar { height: 8px; border-radius: 4px; }
+.ramp-legend .ends {
+  display: flex; justify-content: space-between; margin-top: 5px;
+  font-variant-numeric: tabular-nums; color: var(--ink-soft);
+}
+@media (max-width: 560px) {
+  .ramp-legend { width: 132px; }
+  .readout { font-size: 10px; }
+}
+.field-hint kbd {
   font-family: var(--font-mono); font-size: 10.5px; color: var(--rail-ink);
   background: var(--rail-input); border-radius: 4px; padding: 0 4px;
 }
@@ -51,7 +85,7 @@
 <!-- ============ masthead (identical on every page) ============ -->
 <header class="masthead">
   <div class="brand">
-    <a class="brand-mark" href="../index.html" aria-label="Back to the Math Lab index" title="Back to the index">
+    <a class="brand-mark" href="../index.html" aria-label="Back to the Yachay Calculus index" title="Back to the index">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3.5 20.5V4.5M3.5 20.5h17"></path>
         <path d="M6.5 16.2c2.6-1.2 4.1-6.4 6.6-7.2 2-.6 3.1 1.7 5 1.2"></path>
@@ -59,7 +93,7 @@
       </svg>
     </a>
     <div class="brand-copy">
-      <span class="brand-name" id="collectionName">Math Lab</span>
+      <span class="brand-name" id="collectionName">Yachay Calculus</span>
       <span class="brand-sub" id="collectionSub">Collection</span>
     </div>
   </div>
@@ -72,7 +106,7 @@
         <path d="M12 2.5v2.2M12 19.3v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6"></path>
       </svg>
     </button>
-    <a class="icon-btn" href="../index.html" aria-label="Back to the Math Lab index" title="Back to the index">
+    <a class="icon-btn" href="../index.html" aria-label="Back to the Yachay Calculus index" title="Back to the index">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3.6 10.6 12 3.8l8.4 6.8"></path>
         <path d="M5.8 9.4V20h12.4V9.4"></path>
@@ -135,18 +169,15 @@
         <button class="chip-btn" id="lenScaled" type="button" aria-pressed="false">By |F|</button>
       </div>
       <p class="field-hint">Equal length shows direction only; By |F| scales each arrow to the field strength.</p>
-      <div class="field-row" style="margin-top:2px">
-        <button class="log-btn" id="equalAxes" type="button" aria-pressed="true"
-                title="Lock x and y to the same scale" aria-label="Equal axis scale, currently on">1 : 1</button>
-        <span class="value-pill" id="axesPill">equal</span>
-      </div>
     </div>
 
     <div class="field">
       <div class="field-row"><label>Display</label></div>
       <div class="chips">
         <button class="chip-btn" id="optGrid" type="button" aria-pressed="true">Grid</button>
+        <button class="chip-btn" id="optStreams" type="button" aria-pressed="true">Flow lines</button>
       </div>
+      <p class="field-hint">Faint streamlines weave the field together; arrows stay on top.</p>
       <div class="field-row"><label for="bgMode">Background</label></div>
       <div class="select-wrap">
         <select id="bgMode">
@@ -155,11 +186,6 @@
           <option value="div">Divergence</option>
           <option value="curl">Curl</option>
         </select>
-      </div>
-      <div class="ramp-key" id="rampKey" hidden>
-        <span id="rampLabel">|F|</span>
-        <span class="bar" aria-hidden="true"></span>
-        <span id="rampRange">0 – 1</span>
       </div>
     </div>
 
@@ -176,15 +202,7 @@
 
     <div class="field">
       <div class="field-row"><label>Probe</label></div>
-      <dl class="readout-grid" id="readout" aria-live="polite">
-        <dt>(x, y)</dt><dd id="roPoint">—</dd>
-        <dt>F</dt><dd id="roField">—</dd>
-        <dt>|F|</dt><dd id="roMag">—</dd>
-        <dt>div F</dt><dd id="roDiv">—</dd>
-        <dt>curl F</dt><dd id="roCurl">—</dd>
-        <dt>curve</dt><dd id="roCurve">—</dd>
-      </dl>
-      <p class="panel-note">Divergence and curl are estimated by central differences at the pointer. Positive divergence means the field spreads; positive curl means counter-clockwise rotation.</p>
+      <p class="panel-note">Hover or tap the plot to read F, |F|, div F and curl F at the pointer. Divergence and curl are estimated by central differences; positive divergence means the field spreads, positive curl means counter-clockwise rotation.</p>
     </div>
   </aside>
 
@@ -197,34 +215,6 @@
       </div>
     </div>
 
-    <section class="stats" aria-label="Field summary">
-      <div class="stat">
-        <span class="stat-label">Field</span>
-        <span class="stat-value" id="statName">Rotation</span>
-        <span class="stat-sub">active example</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Probe point</span>
-        <span class="stat-value" id="statPoint">—</span>
-        <span class="stat-sub">pointer position</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">|F|</span>
-        <span class="stat-value" id="statMag">—</span>
-        <span class="stat-sub">field strength</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">div F</span>
-        <span class="stat-value" id="statDiv">—</span>
-        <span class="stat-sub">source / sink</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">curl F</span>
-        <span class="stat-value" id="statCurl">—</span>
-        <span class="stat-sub">rotation</span>
-      </div>
-    </section>
-
     <section class="chart-card" aria-labelledby="chartTitle">
       <div class="chart-head">
         <h2 class="chart-title" id="chartTitle"><span class="idx">01</span>Flow plane</h2>
@@ -233,9 +223,23 @@
           <span><i class="swatch s-p"></i>integral curve</span>
           <span><i class="swatch dot s-c"></i>seed</span>
         </div>
+        <button class="log-btn" id="equalAxes" type="button" aria-pressed="true"
+                title="Lock x and y to the same scale" aria-label="Equal axis scale, currently on">1 : 1</button>
       </div>
       <div class="plot" id="plotWrap">
         <canvas id="plot" role="img" aria-label="Planar vector field with arrows coloured by magnitude, a grid, and traced integral curves through clicked points"></canvas>
+        <dl class="readout" id="readout" aria-live="polite">
+          <dt>Hover or tap</dt><dd>the plot</dd>
+        </dl>
+        <div class="zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
+        </div>
+        <div class="ramp-legend" id="rampKey" hidden>
+          <div class="ttl" id="rampLabel">|F|</div>
+          <div class="bar" id="rampBar" aria-hidden="true"></div>
+          <div class="ends"><span id="rampLo">0</span><span id="rampHi">1</span></div>
+        </div>
       </div>
       <div class="chart-foot">
         <span>arrows <b id="footArrows">—</b></span>
@@ -394,7 +398,7 @@
   var state = {
     P: null, Q: null,
     presetIndex: 0, presetName: "Rotation",
-    density: 21, lenMode: "uniform", showGrid: true,
+    density: 21, lenMode: "uniform", showGrid: true, showStreams: true,
     bg: "none", equalAxes: true,
     home: { cx: 0, cy: 0, hr: 4 },
     view: { cx: 0, cy: 0, sx: 60, sy: 60 },
@@ -661,6 +665,82 @@
   }
 
   /* ---------------- arrows ---------------- */
+  /* Unit-direction RK4 step, used by the streamline layer. */
+  function rk4Unit(x, y, h) {
+    var mag0 = Math.hypot(pf(x, y), qf(x, y));
+    if (!Number.isFinite(mag0) || mag0 < 1e-12) return null;
+    var ax = pf(x, y) / mag0, ay = qf(x, y) / mag0;
+    var m2 = Math.hypot(pf(x + ax * h / 2, y + ay * h / 2), qf(x + ax * h / 2, y + ay * h / 2));
+    if (!Number.isFinite(m2) || m2 < 1e-12) return null;
+    var bx = pf(x + ax * h / 2, y + ay * h / 2) / m2, by = qf(x + ax * h / 2, y + ay * h / 2) / m2;
+    var m3 = Math.hypot(pf(x + bx * h / 2, y + by * h / 2), qf(x + bx * h / 2, y + by * h / 2));
+    if (!Number.isFinite(m3) || m3 < 1e-12) return null;
+    var cx = pf(x + bx * h / 2, y + by * h / 2) / m3, cy = qf(x + bx * h / 2, y + by * h / 2) / m3;
+    var m4 = Math.hypot(pf(x + cx * h, y + cy * h), qf(x + cx * h, y + cy * h));
+    if (!Number.isFinite(m4) || m4 < 1e-12) return null;
+    var dx = pf(x + cx * h, y + cy * h) / m4, dy = qf(x + cx * h, y + cy * h) / m4;
+    return [x + h * (ax + 2 * bx + 2 * cx + dx) / 6, y + h * (ay + 2 * by + 2 * cy + dy) / 6];
+  }
+
+  /* Faint streamlines, plotter-style: seed on a coarse lattice, integrate
+     both ways until leaving the view or meeting a used cell. Cached with
+     the background because it is expensive to recompute. */
+  function drawStreams(ctx, T) {
+    if (!state.P) return;
+    var sp = Math.min(chart.w, chart.h) / state.density;
+    var dsep = Math.max(10, sp * 0.86), cell = Math.max(3, dsep * 0.42);
+    var gw = Math.ceil(chart.w / cell) + 1, gh = Math.ceil(chart.h / cell) + 1;
+    var occ = new Int32Array(gw * gh);
+    function cidx(px, py) {
+      if (px < 0 || py < 0 || px >= chart.w || py >= chart.h) return -1;
+      return Math.floor(py / cell) * gw + Math.floor(px / cell);
+    }
+    function integrate(x, y, dir, id, c0) {
+      var pts = [], ring = [c0], h = dir * 2 / Math.min(state.view.sx, state.view.sy);
+      for (var i = 0; i < 900; i++) {
+        var n = rk4Unit(x, y, h);
+        if (!n) break;
+        x = n[0]; y = n[1];
+        var px = X(x), py = Y(y), c = cidx(px, py);
+        if (c < 0) break;
+        var o = occ[c];
+        if (o && o !== id) break;
+        if (o === id && ring.indexOf(c) < 0) break;
+        occ[c] = id;
+        ring.push(c); if (ring.length > 10) ring.shift();
+        pts.push(px, py);
+      }
+      return pts;
+    }
+    var ws = niceStep(dsep / Math.min(state.view.sx, state.view.sy), 1);
+    var i0 = Math.floor(fromX(0) / ws), i1 = Math.ceil(fromX(chart.w) / ws);
+    var j0 = Math.floor(fromY(chart.h) / ws), j1 = Math.ceil(fromY(0) / ws);
+    var lines = [], id = 0, i, j, k;
+    for (j = j0; j <= j1 && lines.length < 1600; j++) for (i = i0; i <= i1; i++) {
+      var x = i * ws, y = j * ws, px = X(x), py = Y(y), c = cidx(px, py);
+      if (c < 0 || occ[c]) continue;
+      var m0 = Math.hypot(pf(x, y), qf(x, y));
+      if (!Number.isFinite(m0) || m0 < 1e-12) continue;
+      id++; occ[c] = id;
+      var fwd = integrate(x, y, 1, id, c), back = integrate(x, y, -1, id, c);
+      var pts = [];
+      for (k = back.length - 2; k >= 0; k -= 2) pts.push(back[k], back[k + 1]);
+      pts.push(px, py);
+      for (k = 0; k < fwd.length; k++) pts.push(fwd[k]);
+      if (pts.length >= 8) lines.push(pts);
+    }
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.strokeStyle = rgba(T.ink, 0.3);
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    for (i = 0; i < lines.length; i++) {
+      var L = lines[i];
+      ctx.moveTo(L[0], L[1]);
+      for (k = 2; k < L.length; k += 2) ctx.lineTo(L[k], L[k + 1]);
+    }
+    ctx.stroke();
+  }
+
   function drawArrows(ctx, T, mref) {
     if (!state.P) { $("footArrows").textContent = "—"; return; }
     var n = state.density;
@@ -711,8 +791,9 @@
   /* ---------------- integral curves ---------------- */
   function drawCurves(ctx, T) {
     for (var c = 0; c < state.curves.length; c++) {
-      var pts = state.curves[c];
-      if (pts.length < 2) continue;
+      var curve = state.curves[c];
+      var pts = curve.pts;
+      if (!pts || pts.length < 2) continue;
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       ctx.strokeStyle = rgba(T.bg, 0.9);
@@ -725,13 +806,18 @@
       ctx.lineWidth = 2.4;
       ctx.stroke();
 
-      var seed = pts[0];
+      var seed = curve.seed;
       ctx.beginPath();
-      ctx.arc(X(seed[0]), Y(seed[1]), 4.5, 0, 6.2832);
+      ctx.arc(X(seed.x), Y(seed.y), 4.5, 0, 6.2832);
       ctx.fillStyle = T.center;
       ctx.fill();
       ctx.strokeStyle = rgba(T.bg, 0.9);
       ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(X(seed.x), Y(seed.y), 4.5, 0, 6.2832);
+      ctx.strokeStyle = T.p;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
     }
   }
@@ -770,9 +856,9 @@
     ctx.fillRect(0, 0, chart.w, chart.h);
     if (!state.P || !state.Q) return;
 
-    /* Background + grid + arrows are cached; only curves and the probe
-       redraw on every pointer move. */
-    var cacheKey = [$("inP").value, $("inQ").value, state.bg, state.showGrid, state.density,
+    /* Background + grid + flow lines + arrows are cached; only curves and
+       the probe redraw on every pointer move. */
+    var cacheKey = [$("inP").value, $("inQ").value, state.bg, state.showGrid, state.showStreams, state.density,
       state.lenMode, state.view.cx.toFixed(4),
       state.view.cy.toFixed(4), state.view.sx.toFixed(3), state.view.sy.toFixed(3),
       chart.w, chart.h, MathLab.theme()].join("|");
@@ -787,6 +873,7 @@
       var legend = drawBackground(cctx, T);
       var mref = refMagnitude();
       drawGrid(cctx, T);
+      if (state.showStreams) drawStreams(cctx, T);
       drawArrows(cctx, T, mref);
       state.legend = legend || { mode: "mag", ref: mref };
       state.mref = mref;
@@ -803,41 +890,36 @@
     key.hidden = false;
     if (info.mode === "div" || info.mode === "curl") {
       $("rampLabel").textContent = info.mode === "div" ? "div F" : "curl F";
-      $("rampRange").textContent = MINUS + fmt(info.ref, 3) + " – " + fmt(info.ref, 3);
-      key.querySelector(".bar").style.background =
+      $("rampLo").textContent = MINUS + fmt(info.ref, 3);
+      $("rampHi").textContent = "+" + fmt(info.ref, 3);
+      $("rampBar").style.background =
         "linear-gradient(90deg," + T.ramp[0] + "," + T.bg + "," + T.ramp[3] + ")";
     } else {
       $("rampLabel").textContent = "|F|";
-      $("rampRange").textContent = "0 – " + fmt(info.ref, 3);
-      key.querySelector(".bar").style.background =
+      $("rampLo").textContent = "0";
+      $("rampHi").textContent = fmt(info.ref, 3);
+      $("rampBar").style.background =
         "linear-gradient(90deg," + T.ramp.join(",") + ")";
     }
   }
 
   function updateReadout() {
-    var p = state.probe;
+    var el = $("readout"), p = state.probe;
     if (!p || !state.P) {
-      ["roPoint", "roField", "roMag", "roDiv", "roCurl"].forEach(function (id) { $(id).textContent = MINUS; });
-      $("statPoint").textContent = MINUS;
-      $("statMag").textContent = MINUS;
-      $("statDiv").textContent = MINUS;
-      $("statCurl").textContent = MINUS;
+      el.innerHTML = '<dt class="empty">Hover or tap the plot</dt>';
       return;
     }
     var x = p.x, y = p.y, h = 1e-4;
     var u = pf(x, y), v = qf(x, y), mag = Math.hypot(u, v);
     var div = (pf(x + h, y) - pf(x - h, y)) / (2 * h) + (qf(x, y + h) - qf(x, y - h)) / (2 * h);
     var curl = (qf(x + h, y) - qf(x - h, y)) / (2 * h) - (pf(x, y + h) - pf(x, y - h)) / (2 * h);
-    $("roPoint").textContent = "(" + fmt(x, 4) + ", " + fmt(y, 4) + ")";
-    $("roField").textContent = "(" + fmt(u, 4) + ", " + fmt(v, 4) + ")";
-    $("roMag").textContent = fmt(mag, 4);
-    $("roDiv").textContent = fmt(div, 4);
-    $("roCurl").textContent = fmt(curl, 4);
-    $("roCurve").textContent = String(state.curves.length);
-    $("statPoint").textContent = "(" + fmt(x, 3) + ", " + fmt(y, 3) + ")";
-    $("statMag").textContent = fmt(mag, 4);
-    $("statDiv").textContent = fmt(div, 4);
-    $("statCurl").textContent = fmt(curl, 4);
+    el.innerHTML =
+      "<dt>(x, y)</dt><dd>(" + fmt(x, 4) + ", " + fmt(y, 4) + ")</dd>" +
+      "<dt>F</dt><dd>(" + fmt(u, 4) + ", " + fmt(v, 4) + ")</dd>" +
+      "<dt>|F|</dt><dd>" + fmt(mag, 4) + "</dd>" +
+      "<dt>div F</dt><dd>" + fmt(div, 4) + "</dd>" +
+      "<dt>curl F</dt><dd>" + fmt(curl, 4) + "</dd>" +
+      "<dt>curves</dt><dd>" + state.curves.length + "</dd>";
   }
 
   /* ---------------- field input ---------------- */
@@ -870,7 +952,6 @@
       state.presetIndex = -1;
       state.presetName = "Custom";
       $("preset").value = "custom";
-      $("statName").textContent = "Custom";
     }
     updateReadout();
     render();
@@ -882,7 +963,6 @@
     if (!pr) return;
     state.presetIndex = index;
     state.presetName = pr.name;
-    $("statName").textContent = pr.name;
     $("preset").value = String(index);
     $("inP").value = pr.P;
     $("inQ").value = pr.Q;
@@ -899,7 +979,6 @@
     if (v === "custom") {
       state.presetIndex = -1;
       state.presetName = "Custom";
-      $("statName").textContent = "Custom";
       return;
     }
     applyPreset(Number(v));
@@ -911,7 +990,6 @@
   function setPressed(id, on) { $(id).setAttribute("aria-pressed", on ? "true" : "false"); }
   function syncAxesButton() {
     setPressed("equalAxes", state.equalAxes);
-    $("axesPill").textContent = state.equalAxes ? "equal" : "fit";
     $("footAxes").textContent = state.equalAxes ? "1 : 1" : "fit";
     $("equalAxes").setAttribute("aria-label", "Equal axis scale, currently " + (state.equalAxes ? "on" : "off"));
     $("equalAxes").title = state.equalAxes
@@ -927,6 +1005,11 @@
   $("optGrid").addEventListener("click", function () {
     state.showGrid = !state.showGrid;
     setPressed("optGrid", state.showGrid);
+    render();
+  });
+  $("optStreams").addEventListener("click", function () {
+    state.showStreams = !state.showStreams;
+    setPressed("optStreams", state.showStreams);
     render();
   });
   $("lenUniform").addEventListener("click", function () {
@@ -959,7 +1042,7 @@
   $("clearBtn").addEventListener("click", function () {
     state.curves = [];
     $("footCurves").textContent = "0";
-    $("roCurve").textContent = "0";
+    updateReadout();
     render();
   });
 
@@ -977,6 +1060,7 @@
     $("step").style.setProperty("--fill", "15.8%");
     $("bgMode").value = "none";
     setPressed("optGrid", true);
+    setPressed("optStreams", true);
     setPressed("lenUniform", true);
     setPressed("lenScaled", false);
     syncAxesButton();
@@ -1014,25 +1098,33 @@
       var x = fromX(p.x), y = fromY(p.y);
       if (!e.shiftKey) state.curves = [];
       var pts = trace(x, y);
-      if (pts.length >= 2) state.curves.push(pts);
+      if (pts.length >= 2) state.curves.push({ seed: { x: x, y: y }, pts: pts });
+      state.probe = { x: x, y: y };
       $("footCurves").textContent = String(state.curves.length);
-      $("roCurve").textContent = String(state.curves.length);
+      updateReadout();
     }
     drag = null;
     render();
   });
   canvas.addEventListener("pointerleave", function () { drag = null; });
-  canvas.addEventListener("wheel", function (e) {
-    e.preventDefault();
-    var p = pos(e), wx = fromX(p.x), wy = fromY(p.y);
-    var k = Math.exp(-e.deltaY * 0.0015);
+
+  function zoomAt(px, py, k) {
+    var wx = fromX(px), wy = fromY(py);
     var nsx = Math.max(2, Math.min(60000, state.view.sx * k));
     var nsy = Math.max(2, Math.min(60000, state.view.sy * k));
     state.view.sx = nsx;
     state.view.sy = nsy;
-    state.view.cx = wx - (p.x - chart.w / 2) / nsx;
-    state.view.cy = wy + (p.y - chart.h / 2) / nsy;
+    state.view.cx = wx - (px - chart.w / 2) / nsx;
+    state.view.cy = wy + (py - chart.h / 2) / nsy;
     render();
+  }
+  $("zoomIn").addEventListener("click", function () { zoomAt(chart.w / 2, chart.h / 2, 1.4); });
+  $("zoomOut").addEventListener("click", function () { zoomAt(chart.w / 2, chart.h / 2, 1 / 1.4); });
+
+  canvas.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    var p = pos(e);
+    zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0015));
   }, { passive: false });
 
   if (window.ResizeObserver) {

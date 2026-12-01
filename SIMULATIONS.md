@@ -4,9 +4,9 @@ Every page in this lab is a single, self-contained HTML file that shares one
 shell. This document is the contract: follow it and a new simulation drops into
 the catalog with no extra wiring.
 
-Math Lab is an interactive calculus collection by Nilton Garcia Hilares,
+Yachay Calculus is an interactive calculus collection by Nilton Garcia Hilares,
 spanning single-variable and several-variable calculus. Use is governed by
-`Licence.md`: attribute Math Lab in any public copy or deployed site.
+`Licence.md`: attribute Yachay Calculus in any public copy or deployed site.
 
 - Shared shell: `assets/lab.css`, `assets/lab.js`
 - Starter file: `assets/_template.html` (copy it, don't edit it)

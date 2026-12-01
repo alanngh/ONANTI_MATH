@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh the Math Lab catalog in index.html.
+"""Refresh the Yachay Calculus catalog in index.html.
 
 Scans the repository for simulation pages and rewrites the block between
 ``<!-- AUTO-CATALOG-START -->`` and ``<!-- AUTO-CATALOG-END -->``, grouping
