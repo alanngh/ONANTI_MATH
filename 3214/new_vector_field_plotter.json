@@ -1,0 +1,5 @@
+{
+  "title": "Vector Field Plotter",
+  "description": "Plot F(x, y) = (P, Q) with arrows coloured by magnitude, switch on divergence or curl shading, and trace flow lines by clicking.",
+  "tags": ["Vector Field", "Vector Calculus", "Flow Lines"]
+}

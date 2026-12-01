@@ -1,0 +1,5 @@
+{
+  "title": "Volume by Known Cross Sections",
+  "description": "Choose a base region, a slicing direction and a cross-section shape, then rotate the 3D slices and compare the volume formulas.",
+  "tags": ["Calculus", "Integration", "Solids"]
+}

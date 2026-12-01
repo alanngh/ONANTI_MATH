@@ -1,0 +1,5 @@
+{
+  "title": "Vector Field Explorer — Combined",
+  "description": "Plot a planar vector field, probe divergence and curl under the pointer, and trace integral curves forward and backward from any point.",
+  "tags": ["Vector Field", "Vector Calculus", "Integral Curves"]
+}

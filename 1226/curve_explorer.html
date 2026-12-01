@@ -222,6 +222,8 @@
           <span><i class="swatch s-p"></i>traced</span>
           <span><i class="swatch dot s-c"></i>current point</span>
         </div>
+        <button class="log-btn" id="equalAxes" type="button" aria-pressed="false"
+                title="Lock the x and y axes to the same scale" aria-label="Equal axis scale, currently off">1 : 1</button>
       </div>
       <div class="plot" id="plotWrap">
         <canvas id="graph" role="img" aria-label="Curve plot with axes, full path and traced portion"></canvas>
@@ -229,6 +231,7 @@
       <div class="chart-foot">
         <span>samples <b id="footSamples">—</b></span>
         <span>traced <b id="footTraced">100%</b></span>
+        <span>axes <b id="footAxes">fit</b></span>
       </div>
     </section>
 
@@ -255,7 +258,7 @@
   var ctx = canvas.getContext("2d");
   var plotWrap = $("#plotWrap");
 
-  var state = { mode: "polar", trace: 1, points: [], anim: null, error: null };
+  var state = { mode: "polar", trace: 1, points: [], anim: null, error: null, equalAxes: false };
 
   /* ---------------- formatting ---------------- */
   function tidy(v, sig) {
@@ -500,23 +503,38 @@
     var iw = W - pad.left - pad.right;
     var ih = H - pad.top - pad.bottom;
 
-    var X = function (x) { return pad.left + iw / 2 + (x / extent) * (iw / 2); };
-    var Y = function (y) { return pad.top + ih / 2 - (y / extent) * (ih / 2); };
+    /* Fit mode scales each axis to its own pixel span, so a unit of x and a
+       unit of y can occupy different distances. Equal mode picks one
+       pixels-per-unit for both, so circles stay round and slopes are true. */
+    var X, Y, xVis, yVis, step;
+    if (state.equalAxes) {
+      var s = Math.min(iw, ih) / (2 * extent);
+      X = function (x) { return pad.left + iw / 2 + x * s; };
+      Y = function (y) { return pad.top + ih / 2 - y * s; };
+      xVis = (iw / 2) / s;
+      yVis = (ih / 2) / s;
+      step = niceStep(extent * 2, Math.max(4, Math.round(Math.min(iw, ih) / 90)));
+    } else {
+      X = function (x) { return pad.left + iw / 2 + (x / extent) * (iw / 2); };
+      Y = function (y) { return pad.top + ih / 2 - (y / extent) * (ih / 2); };
+      xVis = yVis = extent;
+      step = niceStep(extent * 2, Math.max(4, Math.round(iw / 90)));
+    }
 
     ctx.save();
     ctx.beginPath();
     ctx.rect(pad.left, pad.top, iw, ih);
     ctx.clip();
 
-    var step = niceStep(extent * 2, Math.max(4, Math.round(iw / 90)));
     ctx.strokeStyle = c.grid;
     ctx.lineWidth = 1;
-    var start = -Math.floor(extent / step) * step;
-    for (var gx = start; gx <= extent; gx += step) {
+    var gxStart = -Math.floor(xVis / step) * step;
+    var gyStart = -Math.floor(yVis / step) * step;
+    for (var gx = gxStart; gx <= xVis; gx += step) {
       var px = Math.round(X(gx)) + 0.5;
       ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ih); ctx.stroke();
     }
-    for (var gy = start; gy <= extent; gy += step) {
+    for (var gy = gyStart; gy <= yVis; gy += step) {
       var py = Math.round(Y(gy)) + 0.5;
       ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + iw, py); ctx.stroke();
     }
@@ -555,13 +573,13 @@
     ctx.font = '10px "JetBrains Mono", monospace';
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    for (var tx = start; tx <= extent; tx += step) {
+    for (var tx = gxStart; tx <= xVis; tx += step) {
       if (Math.abs(tx) < step * 1e-9) continue;
       ctx.fillText(tickLabel(tx, step), X(tx), pad.top + ih + 7);
     }
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    for (var ty = start; ty <= extent; ty += step) {
+    for (var ty = gyStart; ty <= yVis; ty += step) {
       if (Math.abs(ty) < step * 1e-9) continue;
       ctx.fillText(tickLabel(ty, step), pad.left - 7, Y(ty));
     }
@@ -571,6 +589,7 @@
 
     $("#footSamples").textContent = String(built.points.length);
     $("#footTraced").textContent = Math.round(state.trace * 100) + "%";
+    $("#footAxes").textContent = state.equalAxes ? "1 : 1" : "fit";
     $("#chartTitle").innerHTML = '<span class="idx">01</span>' + (state.mode === "polar" ? "Polar graph" : "Parametric graph");
     $("#exploreText").innerHTML = state.mode === "polar"
       ? "Predict the shape before pressing <b>Trace curve</b>. Then change <b>M</b>, <b>N</b>, or the interval and explain what changed — symmetry, size, enclosed area, or the order the curve is traced."
@@ -689,6 +708,22 @@
 
   $("#slider").addEventListener("input", function () { draw(); });
   $("#animate").addEventListener("click", animate);
+
+  /* Equal-axis toggle: one pixels-per-unit for both axes. */
+  function syncAxesButton() {
+    var btn = $("#equalAxes");
+    btn.setAttribute("aria-pressed", state.equalAxes ? "true" : "false");
+    btn.setAttribute("aria-label", "Equal axis scale, currently " + (state.equalAxes ? "on" : "off"));
+    btn.title = state.equalAxes
+      ? "Axes locked to 1 : 1 — switch off to fit each axis to the plot"
+      : "Both axes fit the plot separately — switch on for 1 : 1";
+  }
+  $("#equalAxes").addEventListener("click", function () {
+    state.equalAxes = !state.equalAxes;
+    syncAxesButton();
+    draw();
+  });
+  syncAxesButton();
 
   $("#reset").addEventListener("click", function () {
     cancelAnimationFrame(state.anim);

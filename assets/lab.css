@@ -37,6 +37,10 @@
   --center: #1E9E6A;
   --grid: #E2DED0;
   --axis: #8E8977;
+  --ramp-0: #2A78D6;
+  --ramp-1: #1E9E6A;
+  --ramp-2: #E0A21B;
+  --ramp-3: #D9482B;
   --shadow: 0 1px 0 rgba(10, 31, 30, .05), 0 18px 44px -30px rgba(10, 31, 30, .5);
   --radius: 16px;
   --font-display: "Oswald", "Ubuntu Condensed", "Arial Narrow", sans-serif;
@@ -70,6 +74,10 @@
     --center: #3DDC97;
     --grid: #123A36;
     --axis: #6F8A85;
+    --ramp-0: #4C8DEB;
+    --ramp-1: #3DDC97;
+    --ramp-2: #F2C250;
+    --ramp-3: #FF7A59;
     --shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 22px 50px -30px rgba(0, 0, 0, .85);
   }
 }
@@ -99,6 +107,10 @@
   --center: #3DDC97;
   --grid: #123A36;
   --axis: #6F8A85;
+  --ramp-0: #4C8DEB;
+  --ramp-1: #3DDC97;
+  --ramp-2: #F2C250;
+  --ramp-3: #FF7A59;
   --shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 22px 50px -30px rgba(0, 0, 0, .85);
 }
 
