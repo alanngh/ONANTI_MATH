@@ -1,5 +1,0 @@
-{
-  "title": "Vector Field Path Explorer",
-  "description": "Sketch a planar vector field, click a point, and trace the integral curve through it forward and backward in time.",
-  "tags": ["Vector Field", "Integral Curves", "Calculus"]
-}
