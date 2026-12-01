@@ -58,21 +58,32 @@ the script ran. Running `--check` the day after a build still exits 0.
 
 ## 2. Metadata
 
-The catalog reads, in priority order:
+Names come from the file tree and the pages, so a rename updates the catalog
+the next time the script runs. Nothing needs to be hand-edited in `index.html`.
 
-1. `<page>.json` sidecar next to the page
-2. `<title>`, `<meta name="description">`, `<meta name="keywords">` inside the page
-3. Fallbacks: the filename humanised, and a generic description
+**A simulation's name** is its `<title>`, falling back to its first `<h1>`,
+then the filename humanised. **A class's name** is its folder name, always
+(the root `index.html` shows as "Standalone").
 
-The sidecar (recommended — it keeps prose out of the markup):
+The rest of the metadata is optional:
+
+- **Description:** the sidecar `.json`, else `<meta name="description">`, else
+  a generic line.
+- **Tags:** the sidecar `tags`, else `<meta name="keywords">`.
+
+The sidecar keeps prose out of the markup:
 
 ```json
 {
-  "title": "Curve Explorer",
   "description": "Trace polar and parametric curves and watch enclosed area and arc length accumulate as the parameter advances.",
   "tags": ["Calculus", "Polar", "Parametric"]
 }
 ```
+
+A `title` in the sidecar is ignored for naming — the page's `<title>` wins —
+but if the two disagree the script prints a warning, so remove the stale
+`title` key when you rename a page. The same applies to `<title>` versus
+`<h1>` inside a page.
 
 Tags become the filter chips on the index. Keep them to 2–3 words, reuse
 existing topics where possible, and use title case.
@@ -81,14 +92,14 @@ A collection is described by `_collection.json` in its folder:
 
 ```json
 {
-  "title": "1226",
   "description": "Simulations grouped for the 1226 course.",
   "order": 1
 }
 ```
 
 `order` controls chapter position (default `0`; the root collection is always
-first). Lower sorts earlier.
+first). Lower sorts earlier. A `title` here is ignored — the folder name wins
+— and a mismatch prints a warning.
 
 ## 3. Page skeleton
 
@@ -293,8 +304,9 @@ column, stats 2×3), 720 (smaller type/plots), 430 (compact masthead).
 - When a page merges or replaces earlier drafts, give it a suffix that says
   so (`_combined`, `_v2`) so it is easy to spot in the folder and the catalog.
 - Every page describes itself three times, in sync: `<title>`,
-  `<meta name="description">`, and its `.json` sidecar. Update all three when
-  a page changes.
+  `<meta name="description">`, and its `.json` sidecar. The `<title>` names the
+  card; the `<h1>` may differ only in casing. Keep them in agreement — the
+  generator warns when they disagree.
 
 ## 8. Adding a simulation
 
@@ -305,7 +317,6 @@ cp assets/_template.html 1226/my_new_sim.html
 
 cat > 1226/my_new_sim.json <<'JSON'
 {
-  "title": "My New Sim",
   "description": "One sentence on what a student can move and see.",
   "tags": ["Calculus", "Derivatives"]
 }
@@ -323,8 +334,8 @@ python3 update_index_links.py --check  # exit 1 if the catalog is stale (CI)
 - [ ] Keyboard reaches every control; focus is visible
 - [ ] Invalid input shows an inline message, not a broken plot
 - [ ] Reduced motion does not animate
-- [ ] Sidecar JSON present, tags match existing topics
-- [ ] `<title>`, meta description and sidecar agree
+- [ ] Sidecar JSON present (description + tags only), tags match existing topics
+- [ ] `<title>`, `<h1>`, meta description and sidecar agree — no warnings
 - [ ] Equal-axis toggle present on x–y plots (or a stated reason it is not)
 - [ ] `python3 update_index_links.py --check` passes
 - [ ] No local paths, no `TODO`, no leftover `console.log`

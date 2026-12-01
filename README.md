@@ -34,7 +34,7 @@ Adding a simulator:
 ```bash
 cp assets/_template.html 1226/my_new_sim.html   # then fill the placeholders
 cat > 1226/my_new_sim.json <<'JSON'
-{ "title": "My New Sim", "description": "One sentence.", "tags": ["Calculus"] }
+{ "description": "One sentence.", "tags": ["Calculus"] }
 JSON
 python3 update_index_links.py
 python3 update_index_links.py --check   # exit 1 if the catalog is stale

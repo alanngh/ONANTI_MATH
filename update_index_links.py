@@ -5,13 +5,28 @@ Scans the repository for simulation pages and rewrites the block between
 ``<!-- AUTO-CATALOG-START -->`` and ``<!-- AUTO-CATALOG-END -->``, grouping
 pages by the folder they live in.
 
-Metadata (all optional — sensible fallbacks are used):
-  * ``<title>`` / ``<meta name="description">`` / ``<meta name="keywords">``
-    inside each simulation page.
-  * ``<page-name>.json`` next to a page, e.g. ``simulations/limits.json``:
-        {"title": "...", "description": "...", "tags": ["Calculus", "..."]}
-  * ``_collection.json`` inside a folder to name/describe that collection:
-        {"title": "1226", "description": "Course demos...", "order": 1}
+Names always come from the file tree and the pages themselves, so a rename is
+picked up the next time the script runs:
+
+  * A simulation's name is its ``<title>`` (falling back to the first ``<h1>``,
+    then the humanised filename).
+  * A class's name is its folder name (the root ``index.html`` is "Standalone").
+
+Other metadata is optional — sensible fallbacks are used:
+  * ``<meta name="description">`` / ``<meta name="keywords">`` inside a page.
+  * ``<page-name>.json`` next to a page, e.g. ``simulations/limits.json``.
+    The sidecar supplies ``description`` and ``tags``. A ``title`` here is
+    ignored for naming (the page's ``<title>`` wins) but one that disagrees
+    triggers a warning.
+  * ``_collection.json`` inside a folder to describe that collection:
+        {"description": "Course demos...", "order": 1}
+    ``title`` is ignored for naming (the folder name wins) but one that
+    disagrees triggers a warning.
+
+Warnings are printed to stderr for drift the script cannot fix on its own: a
+name that disagrees across a page's ``<title>``, ``<h1>`` and sidecar, a
+sidecar with no page beside it, or a collection title that disagrees with its
+folder name.
 
 Directories whose name starts with ``.`` or ``_`` are ignored, as are
 files whose name starts with ``_`` and the root ``index.html`` itself.
@@ -67,17 +82,22 @@ FALLBACK_DESCRIPTION = "An interactive mathematics simulation — open the page 
 # Page metadata
 # --------------------------------------------------------------------------
 class PageHeadParser(HTMLParser):
-    """Collect <title>, meta description and meta keywords from a page."""
+    """Collect <title>, the first <h1>, and meta description/keywords."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.title_parts: list[str] = []
         self.in_title = False
+        self.h1_parts: list[str] = []
+        self.in_h1 = False
+        self._h1_done = False
         self.meta: dict[str, str] = {}
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == "title":
             self.in_title = True
+        elif tag == "h1" and not self._h1_done:
+            self.in_h1 = True
         elif tag == "meta":
             data = {key.lower(): (value or "") for key, value in attrs}
             name = data.get("name", "").lower()
@@ -87,10 +107,15 @@ class PageHeadParser(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
             self.in_title = False
+        elif tag == "h1" and self.in_h1:
+            self.in_h1 = False
+            self._h1_done = True
 
     def handle_data(self, data: str) -> None:
         if self.in_title:
             self.title_parts.append(data)
+        elif self.in_h1:
+            self.h1_parts.append(data)
 
 
 def clean_text(value: str) -> str:
@@ -116,8 +141,22 @@ def read_sidecar(html_file: Path) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+def _warn(message: str) -> None:
+    print(f"warning: {message}", file=sys.stderr)
+
+
+def _name_key(value: str) -> str:
+    """Compare names ignoring case, spacing and punctuation-only differences."""
+    return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
+
+
 def read_page(html_file: Path) -> tuple[str, str, list[str]]:
-    """Return (title, description, tags) for a simulation page."""
+    """Return (title, description, tags) for a simulation page.
+
+    The title always reflects the page itself (its ``<title>``), never a
+    sidecar, so renaming a page updates the catalog on the next run. The
+    sidecar still supplies description and tags.
+    """
     try:
         source = html_file.read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -129,11 +168,25 @@ def read_page(html_file: Path) -> tuple[str, str, list[str]]:
         pass
 
     sidecar = read_sidecar(html_file)
-    title = clean_text(str(sidecar.get("title") or ""))
-    if not title:
-        title = clean_text(" ".join(parser.title_parts))
-    if not title:
-        title = humanize(html_file.stem)
+
+    page_title = clean_text(" ".join(parser.title_parts))
+    page_h1 = clean_text(" ".join(parser.h1_parts))
+    title = page_title or page_h1 or humanize(html_file.stem)
+
+    sidecar_title = clean_text(str(sidecar.get("title") or ""))
+    if sidecar_title and _name_key(sidecar_title) != _name_key(title):
+        _warn(
+            f"{html_file.relative_to(ROOT).as_posix()}: sidecar title "
+            f'"{sidecar_title}" is ignored — the page <title> "{title}" wins. '
+            "Remove the sidecar title or match it."
+        )
+    # ``<title>`` (Title Case) and ``<h1>`` (sentence case) legitimately differ
+    # in casing across the site, so only warn when the wording itself differs.
+    if page_title and page_h1 and _name_key(page_title) != _name_key(page_h1):
+        _warn(
+            f"{html_file.relative_to(ROOT).as_posix()}: <title> \"{page_title}\" "
+            f'and <h1> "{page_h1}" disagree; the <title> is used.'
+        )
 
     description = clean_text(str(sidecar.get("description") or ""))
     if not description:
@@ -218,11 +271,33 @@ def collection_directories(pages: list[Path]) -> set[Path]:
             continue
         folders.add(sidecar.parent.relative_to(ROOT))
 
+    # A sidecar with no page beside it is almost always a rename that left
+    # the old metadata behind. It is harmless but usually worth cleaning up.
+    for sidecar in ROOT.rglob("*.json"):
+        if sidecar.name in {"_collection.json", "package.json"}:
+            continue
+        relative = sidecar.relative_to(ROOT)
+        if any(
+            is_ignored_name(part) or part in SKIP_DIR_NAMES
+            for part in relative.parts[:-1]
+        ):
+            continue
+        if not sidecar.with_suffix(".html").is_file():
+            _warn(
+                f"{relative.as_posix()}: sidecar has no matching .html page; "
+                "rename it alongside the page or delete it."
+            )
+
     return folders
 
 
 def folder_metadata(folder: Path) -> dict:
-    """Title, description and order for a collection folder."""
+    """Title, description and order for a collection folder.
+
+    The title is always the folder name, so renaming a folder renames its
+    class on the next run. ``_collection.json`` only supplies the description
+    and the order; a ``title`` there is ignored but warned about.
+    """
     if folder == Path("."):
         return dict(ROOT_COLLECTION, order=-1)
     data: dict = {}
@@ -234,7 +309,16 @@ def folder_metadata(folder: Path) -> dict:
                 data = loaded
         except (OSError, json.JSONDecodeError):
             data = {}
-    title = clean_text(str(data.get("title") or "")) or humanize(folder.name)
+
+    title = folder.name
+    declared_title = clean_text(str(data.get("title") or ""))
+    if declared_title and declared_title != title:
+        _warn(
+            f"{folder.as_posix()}/_collection.json: title \"{declared_title}\" "
+            f'is ignored — the folder name "{title}" wins. Remove it or rename '
+            "the folder."
+        )
+
     description = clean_text(str(data.get("description") or ""))
     if not description:
         description = f"Simulations grouped in the {folder.name} folder."
