@@ -306,6 +306,9 @@ html.js .hero-metrics { opacity: 0; animation: rise-in 0.8s 1s ease forwards; }
   color: var(--color-surface-2);
   text-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
 }
+/* A course code ("1226") is four figures where a pair of initials is two, so
+   it is set a little smaller to sit inside the orb without crowding the rim. */
+.orb-glyph.is-code { font-size: calc(var(--orb, 92px) * 0.26); letter-spacing: 0.01em; }
 .orb::before {
   content: "";
   position: absolute;
@@ -359,7 +362,13 @@ html.js .hero-metrics { opacity: 0; animation: rise-in 0.8s 1s ease forwards; }
   background: var(--color-bg);
   font-size: var(--text-xs);
   color: var(--color-muted);
-  white-space: nowrap;
+  /* A long course title wraps under the orb instead of running past the
+     section's clip; the pair of lines still centres on the orb. */
+  width: max-content;
+  max-width: calc(var(--orb, 92px) * 1.85);
+  white-space: normal;
+  line-height: 1.25;
+  text-align: center;
   transition: color var(--dur-short) ease, background-color var(--dur-short) ease;
 }
 .f-wrap:has(.orb:hover) .f-label,
@@ -370,7 +379,7 @@ html.js .hero-metrics { opacity: 0; animation: rise-in 0.8s 1s ease forwards; }
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(var(--S) * 0.44);
+  width: calc(var(--S) * 0.50);
   aspect-ratio: 1;
   translate: -50% -50%;
   display: grid;
@@ -383,6 +392,20 @@ html.js .hero-metrics { opacity: 0; animation: rise-in 0.8s 1s ease forwards; }
   box-shadow: var(--shadow-card);
   text-align: center;
   transition: background var(--dur-short) ease;
+}
+/* The readout is a stack centred in the disc. The inscribed square is the
+   widest box that still fits a circle, so the text stays inside the rim
+   instead of running against it. */
+.core-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  max-width: calc(var(--S) * 0.354);
+  margin-inline: auto;
+  text-align: center;
 }
 .core-inner > * { animation: core-in 0.35s ease both; }
 @keyframes core-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
@@ -533,40 +556,78 @@ html.js .hero-metrics { opacity: 0; animation: rise-in 0.8s 1s ease forwards; }
 }
 .fempty a { color: var(--color-ink); text-underline-offset: 0.2em; }
 
-/* Opening a class gives the orbit the room its list needs: the copy column
-   narrows (the wordmark stays, set smaller), the orbit takes the rest. */
+/* Opening a class splits the stage in two: the orbit on the left at its home
+   size, the simulator list on the right. The hero title is dropped (the fixed
+   header already names the site) and the metrics move to the foot of the left
+   column, so the ring is never squeezed by copy. */
 .portal-stage { position: relative; }
 .portal-stage .fpanel { width: 100%; }
 .portal:not(.open) .fpanel { display: none; }
-.portal.open .portal-stage { flex-direction: column; }
+/* Narrower than the two-column split: the list sits under the orbit. */
+@media (max-width: 1000px) {
+  .portal.open .portal-stage { flex-direction: column; }
+  .portal.open .fpanel { margin-top: var(--space-md); }
+}
 
 @media (min-width: 1001px) {
   .hero-stage { transition: grid-template-columns 0.6s var(--ease-out); }
-  .hero-stage.is-open { grid-template-columns: minmax(250px, 0.26fr) minmax(0, 1fr); align-items: start; }
-  .hero-stage.is-open .wordmark { font-size: clamp(2.2rem, 3.2vw, 3rem); }
+  /* The left column is sized to hold the home ring (540px) without shrinking
+     it; the list takes whatever is left. */
+  .hero-stage.is-open {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* Left column: the ring, then the metrics strip pinned at the bottom.
+       The list spans both columns' height on the right. */
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-md) var(--space-xl);
+  }
+  /* The site name is already in the fixed header, so the split view drops the
+     hero title along with the lede, buttons and device note. */
+  .hero-stage.is-open .hero-copy {
+    display: contents;
+  }
+  .hero-stage.is-open .wordmark,
   .hero-stage.is-open .hero-lede,
-  .hero-stage.is-open .hero-actions { display: none; }
-  .hero-stage.is-open .hero-metrics { margin-top: var(--space-md); }
-
-  /* The ring keeps its own column and shrinks to fit; the list gets the rest.
-     The wheel's box is what changes, so layout() repositions the orbs. */
-  .portal.open .portal-stage {
+  .hero-stage.is-open .hero-actions,
+  .hero-stage.is-open .device-note { display: none; }
+  /* Metrics sit at the bottom of the left column, under the ring. */
+  .hero-stage.is-open .hero-metrics {
+    grid-column: 1;
+    grid-row: 2;
     display: flex;
-    flex-direction: row;
-    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-top: 0;
+    padding-top: var(--space-xs);
+    border-top: var(--rule) solid var(--color-rule);
+    gap: var(--space-xs) var(--space-lg);
+    justify-content: flex-start;
   }
-  .portal.open .wheel {
-    width: min(42%, 350px);
-    position: sticky;
-    top: calc(var(--nav-h) + var(--space-md));
+  .hero-stage.is-open .metric-value { font-size: 1.35rem; }
+
+  /* Dissolve the portal wrappers so its wheel and panel become grid items. */
+  .hero-stage.is-open .portal,
+  .hero-stage.is-open .portal-stage { display: contents; }
+
+  /* The orbit keeps the home width in the left column. */
+  .hero-stage.is-open .wheel {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    width: min(100%, 540px);
+    margin-inline: auto;
+    justify-self: center;
   }
-  .portal.open .fpanel {
+  /* The panel owns a two-row span; let it scroll on its own rather than
+     stretching the hero to the length of a long list. */
+  .hero-stage.is-open .fpanel {
     display: block;
-    position: relative;
+    grid-column: 2;
+    grid-row: 1 / span 2;
     width: auto;
-    flex: 1 1 auto;
     min-width: 0;
-    margin-left: var(--space-lg);
+    align-self: start;
+    max-height: calc(100vh - var(--nav-h) - var(--space-xl));
+    overflow-y: auto;
     padding-right: var(--space-2xs);
   }
 }
@@ -908,7 +969,7 @@ textarea.input { min-height: 96px; resize: vertical; line-height: 1.5; }
 /* With one or two classes the ring would look empty: the guide circle stays
    hidden, the orbs sit wider, and the idle readout grows into the space the
    ring no longer uses. The readout is the circle the eye reads as the orbit. */
-.portal.is-thin .core { width: calc(var(--S) * 0.46); }
+.portal.is-thin .core { width: calc(var(--S) * 0.52); }
 .portal.is-thin .core h3 { font-size: clamp(1rem, calc(var(--S) * 0.058), 1.7rem); }
 /* An empty guide circle around two orbs reads as a mistake, so the thin
    ring drops the track and lets the orbs stand either side of the readout. */

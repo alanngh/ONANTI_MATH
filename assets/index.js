@@ -194,7 +194,11 @@
 
   var HUES = ["--color-hue-a", "--color-hue-b", "--color-hue-c", "--color-hue-d", "--color-hue-e", "--color-hue-f"];
 
-  function shortGlyph(title, index) {
+  /* The orb glyph is the folder's own name ("1226") — the code courses are
+     actually referred to by — and only falls back to initials of the title
+     when there is no usable folder name. The catalog carries both. */
+  function shortGlyph(title, folder, index) {
+    if (folder && folder.length <= 4) return folder;
     var clean = String(title || "").trim();
     if (!clean) return String(index + 1);
     if (clean.length <= 4) return clean;
@@ -207,11 +211,14 @@
     var titleEl = block.querySelector(".collection-title");
     var descEl = block.querySelector(".collection-desc");
     var title = titleEl ? titleEl.textContent.trim() : "Class " + (index + 1);
+    var collection = block.getAttribute("data-collection") || "";
+    var folder = collection === "." ? "" : collection;
     return {
-      id: block.getAttribute("data-collection") || String(index),
+      id: collection || String(index),
+      folder: folder,
       title: title,
       desc: descEl ? descEl.textContent.trim() : "Simulations grouped in this folder.",
-      glyph: block.getAttribute("data-glyph") || shortGlyph(title, index),
+      glyph: block.getAttribute("data-glyph") || shortGlyph(title, folder, index),
       hue: block.getAttribute("data-hue") || HUES[index % HUES.length],
       cards: Array.prototype.slice.call(block.querySelectorAll(".sim-card")),
       count: block.querySelectorAll(".sim-card").length
@@ -235,9 +242,19 @@
   }
 
   /* Below four classes the orbs grow and sit a little wider, so two or three
-     on the ring still read as an orbit rather than as scattered dots. */
-  var RING = N < 4 ? 0.37 : 0.355;
+     on the ring still read as an orbit rather than as scattered dots.
+     RING is the guide circle's radius as a fraction of the wheel; ORB is the
+     orb diameter. The ring is 20% wider than the orbs need, so the orbit reads
+     as a circle rather than a bracelet of touching beads. */
+  var RING = N < 4 ? 0.41 : 0.40;
   var ORB = N < 4 ? 0.2 : 0.185;
+  /* The track SVG is drawn on a 0..100 box; its guide circle must match RING
+     (×100) so the dashes sit under the orb centres. */
+  var TRACK_R = Math.round(RING * 100);
+  var trackCircles = wheel.querySelectorAll(".track circle");
+  Array.prototype.forEach.call(trackCircles, function (circle) {
+    circle.setAttribute("r", String(TRACK_R));
+  });
   if (N < 4) portal.classList.add("is-thin");
 
   slots.innerHTML = FOLDERS.map(function (folder, i) {
@@ -245,7 +262,7 @@
     var delay = (-i * 1.1).toFixed(2);
     return '<div class="slot"><div class="f-wrap" style="--dur:' + dur + 's;--delay:' + delay + 's">' +
       '<button type="button" class="orb' + (folder.count ? "" : " soon") + '" data-id="' + folder.id + '" style="--hue:var(' + folder.hue + ')" aria-pressed="false" aria-label="' + folder.title + ", " + countText(folder) + '">' +
-      '<span class="orb-glyph" aria-hidden="true">' + folder.glyph + "</span>" +
+      '<span class="orb-glyph' + (folder.glyph.length > 2 ? " is-code" : "") + '" aria-hidden="true">' + folder.glyph + "</span>" +
       '<span class="orb-count">' + folder.count + "</span></button>" +
       '<span class="f-label">' + folder.title + "</span></div></div>";
   }).join("");
