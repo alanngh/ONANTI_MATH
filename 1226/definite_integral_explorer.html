@@ -7,11 +7,11 @@
 <meta name="description" content="Shade signed area under a curve, compare it with left, right and midpoint Riemann sums, and watch the integral accumulate from a to an adjustable endpoint.">
 <meta name="keywords" content="Calculus, Integration, Riemann sums">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Ubuntu:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../assets/lab.css">
+<link rel="stylesheet" href="../assets/yachay.css">
 <script>
   (function () {
     try {
-      var saved = localStorage.getItem("mathlab-theme");
+      var saved = localStorage.getItem("yachay-theme") || localStorage.getItem("mathlab-theme");
       if (saved === "dark" || saved === "light") {
         document.documentElement.setAttribute("data-theme", saved);
       }
@@ -19,7 +19,7 @@
   })();
 </script>
 <style>
-/* Page-specific additions to assets/lab.css */
+/* Page-specific additions to assets/yachay.css */
 
 /* f(x) is the primary curve, so it gets its own ink swatch */
 .swatch.s-ink { color: var(--ink); }
@@ -52,7 +52,7 @@
 
 <header class="masthead">
   <div class="brand">
-    <a class="brand-mark" href="../index.html" aria-label="Back to the Yachay Calculus index" title="Back to the index">
+    <a class="brand-mark" href="../index.html" aria-label="Back to the Yachay Math index" title="Back to the index">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3.5 20.5V4.5M3.5 20.5h17"></path>
         <path d="M6.5 16.2c2.6-1.2 4.1-6.4 6.6-7.2 2-.6 3.1 1.7 5 1.2"></path>
@@ -60,20 +60,20 @@
       </svg>
     </a>
     <div class="brand-copy">
-      <span class="brand-name" id="collectionName">Yachay Calculus</span>
+      <span class="brand-name" id="collectionName">Yachay Math</span>
       <span class="brand-sub" id="collectionSub">Collection</span>
     </div>
   </div>
   <div class="masthead-meta">
     <span class="chip optional" title="Rendering stack"><span class="pip" aria-hidden="true"></span>Canvas 2D</span>
-    <a class="chip" href="https://github.com/alanngh/MATH_lab/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a>
+    <a class="chip" href="https://github.com/alanngh/YACHAY_MATH/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Switch color theme">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4.2"></circle>
         <path d="M12 2.5v2.2M12 19.3v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6"></path>
       </svg>
     </button>
-    <a class="icon-btn" href="../index.html" aria-label="Back to the Yachay Calculus index" title="Back to the index">
+    <a class="icon-btn" href="../index.html" aria-label="Back to the Yachay Math index" title="Back to the index">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3.6 10.6 12 3.8l8.4 6.8"></path>
         <path d="M5.8 9.4V20h12.4V9.4"></path>
@@ -227,18 +227,19 @@
 </div>
 
 <footer class="foot">
-  <span>Definite Integral Explorer by <a href="https://github.com/alanngh/MATH_lab/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a></span>
+  <span>Definite Integral Explorer by <a href="https://github.com/alanngh/YACHAY_MATH/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a></span>
   <span class="formula-ref">∫ₐᵇ f(x) dx = lim Σ f(xᵢ*) Δx</span>
 </footer>
 
-<script src="../assets/lab.js"></script>
+<script src="../assets/collections.js"></script>
+<script src="../assets/yachay.js"></script>
 <script>
 (function () {
   "use strict";
 
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $("plot");
-  var chart = MathLab.canvas.lab(canvas);
+  var chart = YachayMath.canvas.chart(canvas);
   var plotWrap = $("plotWrap");
   var animation = null;
 
@@ -380,19 +381,19 @@
       var accumulated = simpson(f, a, cPos);
 
       $("error").textContent = "";
-      $("integral").textContent = MathLab.format(integral, 5);
-      $("estimate").textContent = MathLab.format(estimate, 5);
-      $("errVal").textContent = MathLab.format(Math.abs(estimate - integral), 4);
-      $("accumulated").textContent = MathLab.format(accumulated, 5);
-      $("totalArea").textContent = MathLab.format(positive + negative, 5);
-      $("positive").textContent = MathLab.format(positive, 4);
-      $("negative").textContent = MathLab.format(negative, 4);
+      $("integral").textContent = YachayMath.format(integral, 5);
+      $("estimate").textContent = YachayMath.format(estimate, 5);
+      $("errVal").textContent = YachayMath.format(Math.abs(estimate - integral), 4);
+      $("accumulated").textContent = YachayMath.format(accumulated, 5);
+      $("totalArea").textContent = YachayMath.format(positive + negative, 5);
+      $("positive").textContent = YachayMath.format(positive, 4);
+      $("negative").textContent = YachayMath.format(negative, 4);
       $("methodFoot").textContent = METHOD_LABEL[method];
-      $("accumulatedFoot").textContent = "to c = " + MathLab.format(cPos, 4);
-      $("intervalPill").textContent = "[" + MathLab.format(a, 4) + ", " + MathLab.format(b, 4) + "]";
+      $("accumulatedFoot").textContent = "to c = " + YachayMath.format(cPos, 4);
+      $("intervalPill").textContent = "[" + YachayMath.format(a, 4) + ", " + YachayMath.format(b, 4) + "]";
       $("footN").textContent = String(n);
       $("insight").textContent = positive > 0.0001 && negative > 0.0001
-        ? "This curve crosses the x-axis: positive and negative regions partly cancel. Compare the signed integral with the total geometric area " + MathLab.format(positive + negative) + "."
+        ? "This curve crosses the x-axis: positive and negative regions partly cancel. Compare the signed integral with the total geometric area " + YachayMath.format(positive + negative) + "."
         : negative > 0.0001
           ? "The curve is below the x-axis on this interval, so its integral is negative even though its geometric area is positive."
           : "This curve is above the x-axis on this interval. Change the interval or function to explore cancellation.";
@@ -430,7 +431,7 @@
       for (var gy = Math.ceil(low / yStep) * yStep; gy <= high; gy += yStep) {
         var py = Math.round(Y(gy)) + 0.5;
         ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + iw, py); ctx.stroke();
-        if (Math.abs(gy) > yStep * 1e-9) ctx.fillText(MathLab.format(gy, 3), pad.left - 8, py);
+        if (Math.abs(gy) > yStep * 1e-9) ctx.fillText(YachayMath.format(gy, 3), pad.left - 8, py);
       }
       var xStep = niceStep(b - a, 6);
       ctx.textAlign = "center";
@@ -438,7 +439,7 @@
       for (var gx = Math.ceil(a / xStep) * xStep; gx <= b; gx += xStep) {
         var px = Math.round(X(gx)) + 0.5;
         ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ih); ctx.stroke();
-        ctx.fillText(MathLab.format(gx, 4), px, pad.top + ih + 8);
+        ctx.fillText(YachayMath.format(gx, 4), px, pad.top + ih + 8);
       }
 
       /* signed shading, clipped at the accumulation endpoint */
@@ -607,7 +608,7 @@
     draw();
   });
 
-  MathLab.onTheme(draw);
+  YachayMath.onTheme(draw);
 
   var resizeTimer = null;
   function onResize() {

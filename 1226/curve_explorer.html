@@ -7,13 +7,13 @@
 <title>Curve Explorer</title>
 <meta name="description" content="Trace polar and parametric curves, then read their enclosed area, arc length and scale.">
 <meta name="keywords" content="Calculus, Polar, Parametric, Curves">
-<link rel="stylesheet" href="../assets/lab.css">
+<link rel="stylesheet" href="../assets/yachay.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Ubuntu:wght@400;500;700&display=swap">
 <script>
   /* Apply the saved theme before first paint. */
   (function () {
     try {
-      var saved = localStorage.getItem("mathlab-theme");
+      var saved = localStorage.getItem("yachay-theme") || localStorage.getItem("mathlab-theme");
       if (saved === "dark" || saved === "light") {
         document.documentElement.setAttribute("data-theme", saved);
       }
@@ -21,7 +21,7 @@
   })();
 </script>
 <style>
-/* Page-specific additions to assets/lab.css */
+/* Page-specific additions to assets/yachay.css */
 .note-card {
   background: var(--surface-2); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 15px 17px 16px; box-shadow: var(--shadow);
@@ -41,7 +41,7 @@
 <body>
 <header class="masthead">
   <div class="brand">
-    <a class="brand-mark" href="../index.html" aria-label="Back to the Yachay Calculus index" title="Back to the index">
+    <a class="brand-mark" href="../index.html" aria-label="Back to the Yachay Math index" title="Back to the index">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3.5 20.5V4.5M3.5 20.5h17"></path>
         <path d="M6.5 16.2c2.6-1.2 4.1-6.4 6.6-7.2 2-.6 3.1 1.7 5 1.2"></path>
@@ -49,20 +49,20 @@
       </svg>
     </a>
     <div class="brand-copy">
-      <span class="brand-name" id="collectionName">Yachay Calculus</span>
+      <span class="brand-name" id="collectionName">Yachay Math</span>
       <span class="brand-sub" id="collectionSub">Collection</span>
     </div>
   </div>
   <div class="masthead-meta">
     <span class="chip optional" title="Rendering stack"><span class="pip" aria-hidden="true"></span>Canvas 2D</span>
-    <a class="chip" id="creditLink" href="https://github.com/alanngh/MATH_lab/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a>
+    <a class="chip" id="creditLink" href="https://github.com/alanngh/YACHAY_MATH/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Switch color theme">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4.2"></circle>
         <path d="M12 2.5v2.2M12 19.3v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6"></path>
       </svg>
     </button>
-    <a class="icon-btn" id="homeBtn" href="../index.html" aria-label="Back to the Yachay Calculus index" title="Back to the index">
+    <a class="icon-btn" id="homeBtn" href="../index.html" aria-label="Back to the Yachay Math index" title="Back to the index">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3.6 10.6 12 3.8l8.4 6.8"></path>
         <path d="M5.8 9.4V20h12.4V9.4"></path>
@@ -243,11 +243,12 @@
 </div>
 
 <footer class="foot">
-  <span>Curve Explorer by <a href="https://github.com/alanngh/MATH_lab/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a></span>
+  <span>Curve Explorer by <a href="https://github.com/alanngh/YACHAY_MATH/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a></span>
   <span class="formula-ref">A = ½∫(x dy − y dx) · L = ∫√(x′² + y′²) dt</span>
 </footer>
 
-<script src="../assets/lab.js"></script>
+<script src="../assets/collections.js"></script>
+<script src="../assets/yachay.js"></script>
 <script>
 (function () {
   "use strict";
@@ -748,7 +749,7 @@
   });
 
   /* ---------------- theme ---------------- */
-  MathLab.onTheme(draw);
+  YachayMath.onTheme(draw);
 
   /* ---------------- boot ---------------- */
   var resizeTimer = null;

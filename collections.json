@@ -1,0 +1,23 @@
+{
+  "_note": "Display names for the course folders. Keys are folder names. Edit title, description or order here — the landing-page catalog and each page's masthead read this file. Keys beginning with _ are comments. A folder missing here falls back to its folder name.",
+  "1225": {
+    "title": "Calculus of a Single Variable",
+    "description": "Limits, continuity, derivatives and their applications, and an introduction to integrals.",
+    "order": 1
+  },
+  "1226": {
+    "title": "Calculus of a Single Variable II",
+    "description": "Integration techniques and applications, improper integrals, sequences and series, and an introduction to differential equations.",
+    "order": 2
+  },
+  "2204": {
+    "title": "Introduction to Multivariable Calculus",
+    "description": "Vectors, curves and surfaces in space, partial derivatives, gradients, optimization, and multiple integrals.",
+    "order": 3
+  },
+  "3214": {
+    "title": "Vector Calculus",
+    "description": "Parametrized curves and surfaces, line and surface integrals, and the theorems of Green, Stokes and Gauss (divergence).",
+    "order": 4
+  }
+}

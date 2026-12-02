@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh the Yachay Calculus catalog in index.html.
+"""Refresh the Yachay Math catalog in index.html.
 
 Scans the repository for simulation pages and rewrites the block between
 ``<!-- AUTO-CATALOG-START -->`` and ``<!-- AUTO-CATALOG-END -->``, grouping
@@ -18,22 +18,24 @@ Other metadata is optional — sensible fallbacks are used:
     The sidecar supplies ``description`` and ``tags``. A ``title`` here is
     ignored for naming (the page's ``<title>`` wins) but one that disagrees
     triggers a warning.
-  * ``_collection.json`` inside a folder to describe that collection:
-        {"description": "Course demos...", "order": 1}
-    ``title`` is ignored for naming (the folder name wins) but one that
-    disagrees triggers a warning.
+  * ``collections.json`` at the repo root: one object keyed by folder name,
+    naming every course:
+        {"1226": {"title": "Calculus of a Single Variable II",
+                  "description": "...", "order": 2}}
+    This is the place to rename a class. A folder missing here keeps its
+    folder name. A folder's own ``_collection.json`` still works and the
+    root dictionary wins if both name the same folder.
 
 Warnings are printed to stderr for drift the script cannot fix on its own: a
-name that disagrees across a page's ``<title>``, ``<h1>`` and sidecar, a
-sidecar with no page beside it, or a collection title that disagrees with its
-folder name.
+name that disagrees across a page's ``<title>``, ``<h1>`` and sidecar, or a
+sidecar with no page beside it.
 
 Directories whose name starts with ``.`` or ``_`` are ignored, as are
 files whose name starts with ``_`` and the root ``index.html`` itself.
 A folder is still listed as a class when it has no pages yet, as long as it
-is an immediate sub-folder of the repo (so a course can be announced before
-its first simulator) or carries a ``_collection.json``. Folders that hold
-unrelated files but no pages are not listed.
+is an empty immediate sub-folder of the repo (so a course can be announced
+before its first simulator) or is named in ``collections.json``. Folders that
+hold unrelated files but no pages are not listed.
 
 ``AUTO-UPDATED`` records the last content change, not the last run: the
 timestamp only moves when the catalog or the counts actually differ, so
@@ -58,6 +60,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 INDEX_FILE = ROOT / "index.html"
+COLLECTIONS_FILE = ROOT / "collections.json"
+COLLECTIONS_JS = ROOT / "assets" / "collections.js"
 
 CATALOG_START = "<!-- AUTO-CATALOG-START -->"
 CATALOG_END = "<!-- AUTO-CATALOG-END -->"
@@ -73,7 +77,7 @@ SKIP_DIR_NAMES = {"node_modules", "venv"}
 
 ROOT_COLLECTION = {
     "title": "Standalone",
-    "description": "Single-page experiments that live at the root of the lab.",
+    "description": "Single-page experiments that live at the root of the collection.",
 }
 FALLBACK_DESCRIPTION = "An interactive mathematics simulation — open the page to explore."
 
@@ -128,6 +132,23 @@ def humanize(text: str) -> str:
 
 def is_ignored_name(name: str) -> bool:
     return name.startswith(".") or name.startswith("_")
+
+
+def read_collections() -> dict:
+    """The folder → {title, description, order} dictionary at the repo root.
+
+    One file names every course, so renaming a class is a one-line edit rather
+    than a folder rename. A missing or malformed file is not an error: every
+    folder falls back to its own name.
+    """
+    try:
+        data = json.loads(COLLECTIONS_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(data, dict):
+        _warn(f"{COLLECTIONS_FILE.name}: expected an object keyed by folder name.")
+        return {}
+    return data
 
 
 def read_sidecar(html_file: Path) -> dict:
@@ -247,15 +268,16 @@ def collection_directories(pages: list[Path]) -> set[Path]:
     folders = {collection_key(page) for page in pages}
 
     # An immediate sub-folder of the repo is a class when it is empty (a
-    # course announced before its first page) or declares itself with a
-    # _collection.json. A folder of unrelated assets stays out.
+    # course announced before its first page) or is named in the root
+    # collections.json. A folder of unrelated assets stays out.
+    dictionary = read_collections()
     for child in ROOT.iterdir():
         if not child.is_dir() or is_ignored_name(child.name) or child.name in SKIP_DIR_NAMES:
             continue
         folder = child.relative_to(ROOT)
         if folder in folders:
             continue
-        if is_visibly_empty(child) or (child / "_collection.json").is_file():
+        if is_visibly_empty(child) or child.name in dictionary:
             folders.add(folder)
 
     # A nested folder that carries _collection.json is a class too. The root
@@ -274,7 +296,7 @@ def collection_directories(pages: list[Path]) -> set[Path]:
     # A sidecar with no page beside it is almost always a rename that left
     # the old metadata behind. It is harmless but usually worth cleaning up.
     for sidecar in ROOT.rglob("*.json"):
-        if sidecar.name in {"_collection.json", "package.json"}:
+        if sidecar.name in {"_collection.json", "package.json", COLLECTIONS_FILE.name}:
             continue
         relative = sidecar.relative_to(ROOT)
         if any(
@@ -291,39 +313,38 @@ def collection_directories(pages: list[Path]) -> set[Path]:
     return folders
 
 
-def folder_metadata(folder: Path) -> dict:
+def folder_metadata(folder: Path, dictionary: dict) -> dict:
     """Title, description and order for a collection folder.
 
-    The title is always the folder name, so renaming a folder renames its
-    class on the next run. ``_collection.json`` only supplies the description
-    and the order; a ``title`` there is ignored but warned about.
+    Priority: ``collections.json`` at the repo root, then the folder's own
+    ``_collection.json``, then the folder name itself. The dictionary wins so
+    one file can name every class (``1226`` → "Calculus of a Single Variable
+    II") without renaming folders. ``_collection.json`` still works for a
+    collection that wants its metadata to travel with it.
     """
     if folder == Path("."):
         return dict(ROOT_COLLECTION, order=-1)
-    data: dict = {}
-    sidecar = ROOT / folder / "_collection.json"
-    if sidecar.is_file():
+
+    sidecar: dict = {}
+    sidecar_path = ROOT / folder / "_collection.json"
+    if sidecar_path.is_file():
         try:
-            loaded = json.loads(sidecar.read_text(encoding="utf-8"))
+            loaded = json.loads(sidecar_path.read_text(encoding="utf-8"))
             if isinstance(loaded, dict):
-                data = loaded
+                sidecar = loaded
         except (OSError, json.JSONDecodeError):
-            data = {}
+            sidecar = {}
 
-    title = folder.name
-    declared_title = clean_text(str(data.get("title") or ""))
-    if declared_title and declared_title != title:
-        _warn(
-            f"{folder.as_posix()}/_collection.json: title \"{declared_title}\" "
-            f'is ignored — the folder name "{title}" wins. Remove it or rename '
-            "the folder."
-        )
+    entry = dictionary.get(folder.name)
+    entry = entry if isinstance(entry, dict) else {}
+    merged = {**sidecar, **entry}  # the root dictionary overrides the sidecar
 
-    description = clean_text(str(data.get("description") or ""))
+    title = clean_text(str(merged.get("title") or "")) or folder.name
+    description = clean_text(str(merged.get("description") or ""))
     if not description:
         description = f"Simulations grouped in the {folder.name} folder."
     try:
-        order = int(data.get("order", 0))
+        order = int(merged.get("order", 0))
     except (TypeError, ValueError):
         order = 0
     return {"title": title, "description": description, "order": order}
@@ -371,11 +392,14 @@ def build_catalog(pages: list[Path]) -> tuple[str, int, int]:
     groups: dict[Path, list[Path]] = {folder: [] for folder in folders}
     for page in pages:
         groups.setdefault(collection_key(page), []).append(page)
-    meta_by_folder = {folder: folder_metadata(folder) for folder in folders}
+    dictionary = read_collections()
+    meta_by_folder = {
+        folder: folder_metadata(folder, dictionary) for folder in folders
+    }
 
     def sort_key(folder: Path) -> tuple[int, int, str, str]:
         meta = meta_by_folder[folder]
-        # The root collection always comes first; then _collection.json order.
+        # The root collection always comes first; then collections.json order.
         return (
             0 if folder == Path(".") else 1,
             meta["order"],
@@ -461,6 +485,23 @@ def marker_value(text: str, start: str, end: str) -> str:
     return match.group(1).strip()
 
 
+def render_collections_js() -> str:
+    """Mirror collections.json into a script the pages can load from file://.
+
+    fetch() is blocked on the file:// protocol, so a page opened straight from
+    disk cannot read the JSON. This generated file assigns the same data to a
+    global before the shared shell runs, keeping one editable source.
+    """
+    data = read_collections()
+    public = {k: v for k, v in data.items() if not str(k).startswith("_")}
+    payload = json.dumps(public, ensure_ascii=False, indent=2, sort_keys=True)
+    return (
+        "/* Generated by update_index_links.py from collections.json — do not edit.\n"
+        "   Loaded by every page so its masthead names the course even on file://. */\n"
+        "window.YACHAY_COLLECTIONS = " + payload + ";\n"
+    )
+
+
 def render_index() -> tuple[str, int, int]:
     if not INDEX_FILE.is_file():
         raise SystemExit(f"Could not find {INDEX_FILE}")
@@ -498,7 +539,14 @@ def main() -> int:
     updated, sim_count, collection_count = render_index()
     current = INDEX_FILE.read_text(encoding="utf-8")
 
-    if updated == current:
+    script = render_collections_js()
+    try:
+        current_script = COLLECTIONS_JS.read_text(encoding="utf-8")
+    except OSError:
+        current_script = ""
+    script_stale = script != current_script
+
+    if updated == current and not script_stale:
         if args.check:
             print(
                 f"{INDEX_FILE.name} is up to date "
@@ -512,8 +560,13 @@ def main() -> int:
         return 0
 
     if args.check:
+        stale = []
+        if updated != current:
+            stale.append(INDEX_FILE.name)
+        if script_stale:
+            stale.append(COLLECTIONS_JS.relative_to(ROOT).as_posix())
         print(
-            f"{INDEX_FILE.name} is out of date — run: python3 {Path(__file__).name}"
+            f"{', '.join(stale)} out of date — run: python3 {Path(__file__).name}"
         )
         return 1
 
@@ -522,6 +575,8 @@ def main() -> int:
         updated, UPDATED_START, UPDATED_END, date.today().isoformat()
     )
     INDEX_FILE.write_text(updated, encoding="utf-8")
+    if script_stale:
+        COLLECTIONS_JS.write_text(script, encoding="utf-8")
     print(
         f"Updated {INDEX_FILE.name}: {sim_count} simulation(s) "
         f"across {collection_count} collection(s)."

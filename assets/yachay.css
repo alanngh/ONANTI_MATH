@@ -1,12 +1,12 @@
 /* ==================================================================
-   MATH LAB — shared simulator stylesheet
+   YACHAY MATH — shared simulator stylesheet
    ------------------------------------------------------------------
-   Every simulation in the lab uses this shell:
+   Every simulation in the collection uses this shell:
      ink control rail (344px) + cream analysis canvas.
 
    Type:  Oswald display / Ubuntu body / JetBrains Mono numbers
-   Load:  <link rel="stylesheet" href="../assets/lab.css">
-   Theme: set data-theme on <html> BEFORE first paint (see lab.js)
+   Load:  <link rel="stylesheet" href="../assets/yachay.css">
+   Theme: set data-theme on <html> BEFORE first paint (see yachay.js)
 
    Page-specific styles go in a second <style> block after this file.
    Do not redefine tokens here; add a token only when a new page needs
@@ -137,7 +137,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 /* ---------- Masthead ----------
-   Left:  home glyph + collection name (filled in by lab.js)
+   Left:  home glyph + collection name (filled in by yachay.js)
    Right: stack chip, credit, theme toggle, home button          */
 .masthead {
   max-width: 1560px;

@@ -1,16 +1,16 @@
 /* ==================================================================
-   MATH LAB — shared simulator behaviour
+   YACHAY MATH — shared simulator behaviour
    ------------------------------------------------------------------
    Load after the page markup:
-     <script src="../assets/lab.js"></script>
+     <script src="../assets/yachay.js"></script>
 
    Provides:
-     MathLab.theme()          current theme, "light" | "dark"
-     MathLab.toggleTheme()    flip + persist + notify
-     MathLab.onTheme(fn)      run fn on every theme change
-     MathLab.collection       { name, description, folder }
-     MathLab.format(v, sig)   4-significant-figure number with real minus
-     MathLab.canvas.lab(cv)   DPR-aware canvas wrapper for chart pages
+     YachayMath.theme()          current theme, "light" | "dark"
+     YachayMath.toggleTheme()    flip + persist + notify
+     YachayMath.onTheme(fn)      run fn on every theme change
+     YachayMath.collection       { name, description, folder }
+     YachayMath.format(v, sig)   4-significant-figure number with real minus
+     YachayMath.canvas.chart(cv) DPR-aware canvas wrapper for chart pages
 
    The theme is applied before first paint by the inline snippet each page
    keeps in <head> (it must run before CSS paints). This file only handles
@@ -19,7 +19,7 @@
 (function (global) {
   "use strict";
 
-  var THEME_KEY = "mathlab-theme";
+  var THEME_KEY = "yachay-theme";
   var listeners = [];
 
   function readStored(key) {
@@ -63,18 +63,37 @@
   }
 
   /* ---------------- collection label ----------------
-     The folder a page sits in names the header. If that folder has a
-     _collection.json, its title/description replace the folder name.
-     Purely path-derived: moving the file renames the header.          */
-  function collection() {
-    var result = { name: "Yachay Calculus", description: "Collection", folder: "" };
+     The folder a page sits in selects its class. The display name and
+     description come from ../collections.json (one file at the repo root)
+     keyed by folder name, so a course is renamed in one place. A folder's
+     own _collection.json still works when a class keeps its metadata with
+     it; the root dictionary wins if both name the same folder. The folder
+     name is the fallback, so a missing dictionary never breaks a page.   */
+  function pageFolder() {
     var path = global.location.pathname.replace(/\/[^/]*$/, "");
     var parts = path.split("/").filter(Boolean);
-    var folder = parts.length ? decodeURIComponent(parts[parts.length - 1]) : "";
-    result.folder = folder;
+    return parts.length ? decodeURIComponent(parts[parts.length - 1]) : "";
+  }
 
-    if (!folder || /^[a-z]:$/i.test(folder) || folder === "MATH_lab") {
-      result.name = "Yachay Calculus";
+  function rootUrl(file) {
+    var folder = pageFolder();
+    return folder && !/^[a-z]:$/i.test(folder) && folder !== "YACHAY_MATH"
+      ? "../" + file
+      : file;
+  }
+
+  function getJSON(url) {
+    if (!global.fetch) return Promise.resolve(null);
+    return fetch(url, { cache: "no-store" })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  function collection() {
+    var folder = pageFolder();
+    var result = { name: "Yachay Math", description: "Collection", folder: folder };
+
+    if (!folder || /^[a-z]:$/i.test(folder) || folder === "YACHAY_MATH") {
       result.description = "Standalone simulator";
       return result;
     }
@@ -83,7 +102,31 @@
     return result;
   }
 
-  function bindCollection(markup) {
+  function applyMeta(nameEl, subEl, info, local, dictionary) {
+    var entry = dictionary[info.folder];
+    var meta = {};
+    if (local && typeof local === "object") {
+      meta.description = local.description;
+      meta.title = local.title;
+    }
+    if (entry && typeof entry === "object") {
+      if (entry.description !== undefined) meta.description = entry.description;
+      if (entry.title !== undefined) meta.title = entry.title;
+    }
+    var title = typeof meta.title === "string" && meta.title.trim();
+    var desc = typeof meta.description === "string" && meta.description.trim();
+    if (title) {
+      if (nameEl) nameEl.textContent = title;
+      info.name = title;
+    }
+    if (desc) {
+      if (subEl) subEl.textContent = desc;
+      info.description = desc;
+    }
+    return info;
+  }
+
+  function bindCollection() {
     var nameEl = document.getElementById("collectionName");
     var subEl = document.getElementById("collectionSub");
     var info = collection();
@@ -91,22 +134,21 @@
     if (nameEl) nameEl.textContent = info.name;
     if (subEl) subEl.textContent = info.description;
 
-    if (!info.folder || info.name === "Yachay Calculus" || !global.fetch) return info;
+    if (!info.folder || info.name === "Yachay Math") return info;
 
-    fetch("_collection.json", { cache: "no-store" })
-      .then(function (response) { return response.ok ? response.json() : null; })
-      .then(function (data) {
-        if (!data || typeof data !== "object") return;
-        if (nameEl && typeof data.title === "string" && data.title.trim()) {
-          nameEl.textContent = data.title.trim();
-          info.name = data.title.trim();
-        }
-        if (subEl && typeof data.description === "string" && data.description.trim()) {
-          subEl.textContent = data.description.trim();
-          info.description = data.description.trim();
-        }
-      })
-      .catch(function () { /* file:// or missing metadata — keep the folder name */ });
+    /* assets/collections.js is generated from collections.json and works on
+       file://; the JSON fetch covers a page that skipped the generated file. */
+    if (global.YACHAY_COLLECTIONS) {
+      return applyMeta(nameEl, subEl, info, null, global.YACHAY_COLLECTIONS);
+    }
+    if (!global.fetch) return info;
+
+    Promise.all([
+      getJSON(rootUrl("collections.json")),
+      getJSON("_collection.json")
+    ]).then(function (results) {
+      applyMeta(nameEl, subEl, info, results[1], results[0] || {});
+    });
 
     return info;
   }
@@ -127,7 +169,7 @@
   }
 
   /* ---------------- canvas helper ---------------- */
-  function labCanvas(canvas) {
+  function chartCanvas(canvas) {
     var ctx = canvas.getContext("2d");
     var chart = {
       canvas: canvas,
@@ -169,13 +211,13 @@
     bindCollection();
   }
 
-  global.MathLab = {
+  global.YachayMath = {
     theme: theme,
     toggleTheme: toggleTheme,
     onTheme: onTheme,
     collection: bindCollection,
     format: format,
-    canvas: { lab: labCanvas }
+    canvas: { chart: chartCanvas, lab: chartCanvas }
   };
 
   if (document.readyState === "loading") {

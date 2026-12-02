@@ -1,5 +1,5 @@
-/* Yachay Calculus index: tokens and base.
-   The palette, type and surfaces follow assets/lab.css so the index and the
+/* Yachay Math index: tokens and base.
+   The palette, type and surfaces follow assets/yachay.css so the index and the
    simulators read as one instrument. Page layout lives in index-page.css. */
 
 :root {
@@ -42,7 +42,7 @@
   --text-lg: 1.0625rem;
   --text-xl: 1.375rem;
   --text-2xl: clamp(1.6rem, 2.2vw, 2.1rem);
-  /* two stacked lines (Yachay / Calculus): the cap is set by the longer
+  /* two stacked lines (Yachay / Math): the cap is set by the longer
      word clearing the hero column, not by the single-line scale it replaced */
   --text-display: clamp(3rem, 8.4vw, 7rem);
   --text-section: clamp(1.75rem, 2.6vw, 2.5rem);
