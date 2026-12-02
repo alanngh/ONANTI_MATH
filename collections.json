@@ -19,5 +19,10 @@
     "title": "Vector Calculus",
     "description": "Parametrized curves and surfaces, line and surface integrals, and the theorems of Green, Stokes and Gauss (divergence).",
     "order": 4
+  },
+  "3224": {
+  "title": "Advanced Calculus",
+  "description": "Rebuilds first-year calculus on a rigorous foundation, proving why limits, continuity, derivatives, integrals and infinite series work instead of just computing with them.",
+  "order": 5
   }
 }
