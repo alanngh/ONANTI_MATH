@@ -1,16 +1,16 @@
 /* ==================================================================
-   YACHAY MATH — shared simulator behaviour
+   ONANTI MATH — shared simulator behaviour
    ------------------------------------------------------------------
    Load after the page markup:
-     <script src="../assets/yachay.js"></script>
+     <script src="../assets/onanti.js"></script>
 
    Provides:
-     YachayMath.theme()          current theme, "light" | "dark"
-     YachayMath.toggleTheme()    flip + persist + notify
-     YachayMath.onTheme(fn)      run fn on every theme change
-     YachayMath.collection       { name, description, folder }
-     YachayMath.format(v, sig)   4-significant-figure number with real minus
-     YachayMath.canvas.chart(cv) DPR-aware canvas wrapper for chart pages
+     OnantiMath.theme()          current theme, "light" | "dark"
+     OnantiMath.toggleTheme()    flip + persist + notify
+     OnantiMath.onTheme(fn)      run fn on every theme change
+     OnantiMath.collection       { name, description, folder }
+     OnantiMath.format(v, sig)   4-significant-figure number with real minus
+     OnantiMath.canvas.chart(cv) DPR-aware canvas wrapper for chart pages
 
    The theme is applied before first paint by the inline snippet each page
    keeps in <head> (it must run before CSS paints). This file only handles
@@ -19,7 +19,7 @@
 (function (global) {
   "use strict";
 
-  var THEME_KEY = "yachay-theme";
+  var THEME_KEY = "onanti-theme";
   var listeners = [];
 
   function readStored(key) {
@@ -77,7 +77,7 @@
 
   function rootUrl(file) {
     var folder = pageFolder();
-    return folder && !/^[a-z]:$/i.test(folder) && folder !== "YACHAY_MATH"
+    return folder && !/^[a-z]:$/i.test(folder) && folder !== "ONANTI_MATH"
       ? "../" + file
       : file;
   }
@@ -91,9 +91,9 @@
 
   function collection() {
     var folder = pageFolder();
-    var result = { name: "Yachay Math", description: "Collection", folder: folder };
+    var result = { name: "Onanti Math", description: "Collection", folder: folder };
 
-    if (!folder || /^[a-z]:$/i.test(folder) || folder === "YACHAY_MATH") {
+    if (!folder || /^[a-z]:$/i.test(folder) || folder === "ONANTI_MATH") {
       result.description = "Standalone simulator";
       return result;
     }
@@ -134,12 +134,12 @@
     if (nameEl) nameEl.textContent = info.name;
     if (subEl) subEl.textContent = info.description;
 
-    if (!info.folder || info.name === "Yachay Math") return info;
+    if (!info.folder || info.name === "Onanti Math") return info;
 
     /* assets/collections.js is generated from collections.json and works on
        file://; the JSON fetch covers a page that skipped the generated file. */
-    if (global.YACHAY_COLLECTIONS) {
-      return applyMeta(nameEl, subEl, info, null, global.YACHAY_COLLECTIONS);
+    if (global.ONANTI_COLLECTIONS) {
+      return applyMeta(nameEl, subEl, info, null, global.ONANTI_COLLECTIONS);
     }
     if (!global.fetch) return info;
 
@@ -211,7 +211,7 @@
     bindCollection();
   }
 
-  global.YachayMath = {
+  global.OnantiMath = {
     theme: theme,
     toggleTheme: toggleTheme,
     onTheme: onTheme,

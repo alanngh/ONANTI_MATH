@@ -7,13 +7,13 @@
 <meta name="description" content="Plot a planar vector field, probe divergence and curl under the pointer, and trace integral curves forward and backward from any point.">
 <meta name="keywords" content="Vector Field, Vector Calculus, Integral Curves">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Oswald:wght@400;500;600&family=Ubuntu:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="../assets/yachay.css">
+<link rel="stylesheet" href="../assets/onanti.css">
 
 <!-- Theme must be applied before first paint, so it stays inline. -->
 <script>
   (function () {
     try {
-      var saved = localStorage.getItem("yachay-theme") || localStorage.getItem("mathlab-theme");
+      var saved = localStorage.getItem("onanti-theme") || localStorage.getItem("yachay-theme") || localStorage.getItem("mathlab-theme");
       if (saved === "dark" || saved === "light") {
         document.documentElement.setAttribute("data-theme", saved);
       }
@@ -22,7 +22,7 @@
 </script>
 
 <style>
-/* Page-specific styles only. Everything shared lives in assets/yachay.css. */
+/* Page-specific styles only. Everything shared lives in assets/onanti.css. */
 .plot { height: clamp(440px, 64vh, 680px); }
 @media (max-width: 720px) { .plot { height: clamp(340px, 56vh, 460px); } }
 .plot canvas { touch-action: none; }
@@ -85,7 +85,7 @@
 <!-- ============ masthead (identical on every page) ============ -->
 <header class="masthead">
   <div class="brand">
-    <a class="brand-mark" href="../index.html" aria-label="Back to the Yachay Math index" title="Back to the index">
+    <a class="brand-mark" href="../index.html" aria-label="Back to the Onanti Math index" title="Back to the index">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3.5 20.5V4.5M3.5 20.5h17"></path>
         <path d="M6.5 16.2c2.6-1.2 4.1-6.4 6.6-7.2 2-.6 3.1 1.7 5 1.2"></path>
@@ -93,20 +93,20 @@
       </svg>
     </a>
     <div class="brand-copy">
-      <span class="brand-name" id="collectionName">Yachay Math</span>
+      <span class="brand-name" id="collectionName">Onanti Math</span>
       <span class="brand-sub" id="collectionSub">Collection</span>
     </div>
   </div>
   <div class="masthead-meta">
     <span class="chip optional" title="Rendering stack"><span class="pip" aria-hidden="true"></span>Canvas 2D</span>
-    <a class="chip" href="https://github.com/alanngh/YACHAY_MATH/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a>
+    <a class="chip" href="https://github.com/alanngh/ONANTI_MATH/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Switch color theme">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4.2"></circle>
         <path d="M12 2.5v2.2M12 19.3v2.2M4.3 4.3l1.6 1.6M18.1 18.1l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.3 19.7l1.6-1.6M18.1 5.9l1.6-1.6"></path>
       </svg>
     </button>
-    <a class="icon-btn" href="../index.html" aria-label="Back to the Yachay Math index" title="Back to the index">
+    <a class="icon-btn" href="../index.html" aria-label="Back to the Onanti Math index" title="Back to the index">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3.6 10.6 12 3.8l8.4 6.8"></path>
         <path d="M5.8 9.4V20h12.4V9.4"></path>
@@ -251,12 +251,12 @@
 </div>
 
 <footer class="foot">
-  <span>Vector Field Explorer by <a href="https://github.com/alanngh/YACHAY_MATH/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a></span>
+  <span>Vector Field Explorer by <a href="https://github.com/alanngh/ONANTI_MATH/tree/main" target="_blank" rel="noopener">Nilton Garcia Hilares</a></span>
   <span class="formula-ref">γ′(t) = F(γ(t)) · div F = P<sub>x</sub> + Q<sub>y</sub> · curl F = Q<sub>x</sub> − P<sub>y</sub></span>
 </footer>
 
 <script src="../assets/collections.js"></script>
-<script src="../assets/yachay.js"></script>
+<script src="../assets/onanti.js"></script>
 <script>
 (function () {
   "use strict";
@@ -264,7 +264,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $("plot");
   var plotWrap = $("plotWrap");
-  var chart = YachayMath.canvas.chart(canvas);
+  var chart = OnantiMath.canvas.chart(canvas);
   var MINUS = "−";
 
   /* ---------------- expression compiler (no eval) ---------------- */
@@ -414,7 +414,7 @@
   function fmt(v, sig) {
     if (!Number.isFinite(v)) return MINUS;
     if (Math.abs(v) < 1e-9) return "0";
-    return YachayMath.format(v, sig || 4);
+    return OnantiMath.format(v, sig || 4);
   }
 
   function cssVar(name) {
@@ -862,7 +862,7 @@
     var cacheKey = [$("inP").value, $("inQ").value, state.bg, state.showGrid, state.showStreams, state.density,
       state.lenMode, state.view.cx.toFixed(4),
       state.view.cy.toFixed(4), state.view.sx.toFixed(3), state.view.sy.toFixed(3),
-      chart.w, chart.h, YachayMath.theme()].join("|");
+      chart.w, chart.h, OnantiMath.theme()].join("|");
     if (state.cacheKey !== cacheKey) {
       state.cacheKey = cacheKey;
       state.cache = document.createElement("canvas");
@@ -1133,7 +1133,7 @@
   } else {
     window.addEventListener("resize", render);
   }
-  YachayMath.onTheme(render);
+  OnantiMath.onTheme(render);
 
   /* ---------------- boot ---------------- */
   syncAxesButton();

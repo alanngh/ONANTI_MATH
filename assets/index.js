@@ -1,4 +1,4 @@
-/* Yachay Math index. Vanilla, no build step.
+/* Onanti Math index. Vanilla, no build step.
    The catalog in index.html is the source of truth: every .collection block
    becomes a class orb, every .sim-card becomes a row in that class's panel. */
 (function () {
@@ -28,7 +28,7 @@
     themeButton.addEventListener("click", function () {
       var next = activeTheme() === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
-      try { localStorage.setItem("yachay-theme", next); } catch (error) { /* private mode */ }
+      try { localStorage.setItem("onanti-theme", next); } catch (error) { /* private mode */ }
       syncThemeButton();
     });
   }
@@ -38,7 +38,7 @@
   if (year) year.textContent = String(new Date().getFullYear());
 
   /* ---------------- the wordmark: the page's one automatic sequence ----------------
-     The name is set as a deliberate two-line lockup: Yachay / Math. Line
+     The name is set as a deliberate two-line lockup: Onanti / Math. Line
      breaks are structure, never tracked spaces, so each word sits on its own
      line at every width instead of wrapping mid-word. */
   (function () {
@@ -49,7 +49,7 @@
     for (var l = 0; l < existing.length; l++) {
       lines.push(existing[l].textContent.trim());
     }
-    if (!lines.length) lines = ["Yachay", "Math"];
+    if (!lines.length) lines = ["Onanti", "Math"];
 
     var markup = "";
     var i = 0;
@@ -67,15 +67,25 @@
   /* ---------------- local memory ----------------
      Saves, visits and the last simulator opened. Nothing leaves the browser;
      with storage blocked the page still works and just forgets. */
-  var STORE = { saved: "yachay-saved", visits: "yachay-visits", last: "yachay-last" };
-  /* Keys from before the rename. Read once so a returning visitor keeps their
-     saves and history; writeJSON copies the value forward on the next change. */
-  var LEGACY = { saved: "mathlab-saved", visits: "mathlab-visits", last: "mathlab-last" };
+  var STORE = { saved: "onanti-saved", visits: "onanti-visits", last: "onanti-last" };
+  /* Keys from before the rename (Yachay, then MathLab). Read once so a
+     returning visitor keeps their saves and history; writeJSON copies the
+     value forward on the next change. */
+  var LEGACY = {
+    saved: ["yachay-saved", "mathlab-saved"],
+    visits: ["yachay-visits", "mathlab-visits"],
+    last: ["yachay-last", "mathlab-last"]
+  };
 
-  function readJSON(key, fallback, legacyKey) {
+  function readJSON(key, fallback, legacyKeys) {
     try {
       var raw = localStorage.getItem(key);
-      if (!raw && legacyKey) raw = localStorage.getItem(legacyKey);
+      if (!raw && legacyKeys) {
+        legacyKeys = [].concat(legacyKeys);
+        for (var i = 0; i < legacyKeys.length && !raw; i++) {
+          raw = localStorage.getItem(legacyKeys[i]);
+        }
+      }
       return raw ? JSON.parse(raw) : fallback;
     } catch (error) { return fallback; }
   }
@@ -294,7 +304,7 @@
 
     if (!folder) {
       core.style.setProperty("--hue", "var(--color-accent)");
-      coreInner.innerHTML = '<div class="core-kicker">Yachay Math</div><h3>Choose a class</h3>' +
+      coreInner.innerHTML = '<div class="core-kicker">Onanti Math</div><h3>Choose a class</h3>' +
         '<p>Every folder in the collection is a class. Pick its orb to open the simulators inside.</p>' +
         '<div class="core-list">' + simTotal + " simulators · " + N + " classes</div>";
     } else {
@@ -610,7 +620,7 @@
         if (titleEl) titleEl.focus();
         return;
       }
-      var url = "https://github.com/alanngh/YACHAY_MATH/issues/new?title=" +
+      var url = "https://github.com/alanngh/ONANTI_MATH/issues/new?title=" +
         encodeURIComponent("Simulator idea: " + title) +
         "&body=" + encodeURIComponent(body || "(no description)");
       window.open(url, "_blank", "noopener");

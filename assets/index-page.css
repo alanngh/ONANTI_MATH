@@ -1,4 +1,4 @@
-/* Page layout for the Yachay Math index.
+/* Page layout for the Onanti Math index.
    Hero: wordmark and device metrics on the left, the class orbit on the right.
    Picking a class rotates it to three o'clock, then opens its simulator list. */
 
@@ -123,7 +123,7 @@
   margin-inline-start: -0.03em;
   overflow-wrap: normal;
 }
-/* The name is a two-line lockup: Yachay on one line, Math on the next.
+/* The name is a two-line lockup: Onanti on one line, Math on the next.
    Each line is its own block, so the browser never splits a word. */
 .wordmark-line { display: block; white-space: nowrap; }
 .wordmark .ch {

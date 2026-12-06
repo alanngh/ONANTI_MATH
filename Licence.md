@@ -1,4 +1,4 @@
-# Yachay Math Licence
+# Onanti Math Licence
 
 Copyright (c) 2026 Nilton Garcia Hilares
 
@@ -11,8 +11,8 @@ purposes, provided that:
 
 2. Any public copy, modified version, or deployed website visibly credits:
 
-   Yachay Math by Nilton Garcia Hilares
-   https://github.com/alanngh/YACHAY_MATH/tree/main
+   Onanti Math by Nilton Garcia Hilares
+   https://github.com/alanngh/ONANTI_MATH/tree/main
 
 3. A modified version does not claim to be the original work, and does not
    state or imply that the author endorses it.
