@@ -1,7 +1,7 @@
 {
   "_note": "Display names for the course folders. Keys are folder names. Edit title, description or order here — the landing-page catalog and each page's masthead read this file. Keys beginning with _ are comments. A folder missing here falls back to its folder name.",
   "1225": {
-    "title": "Calculus of a Single Variable",
+    "title": "Calculus of a Single Variable I",
     "description": "Limits, continuity, derivatives and their applications, and an introduction to integrals.",
     "order": 1
   },
